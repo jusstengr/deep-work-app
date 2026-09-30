@@ -1,0 +1,24 @@
+package com.deepwork.app.navigation
+
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.navigation.compose.rememberNavController
+
+@Composable
+fun DeepWorkApp() {
+    val navController = rememberNavController()
+
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        bottomBar = {
+            DeepWorkNavigationBar(navController = navController)
+        },
+    ) { contentPadding ->
+        DeepWorkNavGraph(
+            navController = navController,
+            contentPadding = contentPadding,
+        )
+    }
+}
