@@ -17,8 +17,15 @@ interface SessionDao {
     @Query("SELECT * FROM session WHERE id = :id")
     fun observeById(id: String): Flow<SessionEntity?>
 
-    @Query("SELECT * FROM session WHERE status = 'ACTIVE' ORDER BY startedAtEpochMs DESC LIMIT 1")
+    @Query(
+        "SELECT * FROM session " +
+            "WHERE status IN ('ACTIVE', 'INTERRUPTED') " +
+            "ORDER BY startedAtEpochMs DESC LIMIT 1",
+    )
     fun observeLiveSession(): Flow<SessionEntity?>
+
+    @Query("UPDATE session SET blockedAttemptCount = blockedAttemptCount + 1 WHERE id = :id")
+    suspend fun incrementBlockedAttemptCount(id: String)
 
     @Query(
         "SELECT * FROM session " +

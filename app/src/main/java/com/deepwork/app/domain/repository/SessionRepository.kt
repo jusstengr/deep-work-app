@@ -20,6 +20,8 @@ interface SessionRepository {
 
     suspend fun saveSession(session: Session)
 
+    suspend fun incrementBlockedAttemptCount(id: String)
+
     suspend fun totalActualDurationMs(
         startEpochMs: Long,
         endEpochMs: Long,

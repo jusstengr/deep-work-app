@@ -42,6 +42,13 @@ class FakeSessionRepository : SessionRepository {
         sessions.value = sessions.value + (session.id to session)
     }
 
+    override suspend fun incrementBlockedAttemptCount(id: String) {
+        val session = sessions.value[id] ?: return
+        sessions.value =
+            sessions.value +
+            (id to session.copy(blockedAttemptCount = session.blockedAttemptCount + 1))
+    }
+
     override suspend fun totalActualDurationMs(
         startEpochMs: Long,
         endEpochMs: Long,

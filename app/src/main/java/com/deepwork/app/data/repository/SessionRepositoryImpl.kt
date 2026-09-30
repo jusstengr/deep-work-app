@@ -39,6 +39,10 @@ class SessionRepositoryImpl
             sessionDao.upsert(session.toEntity())
         }
 
+        override suspend fun incrementBlockedAttemptCount(id: String) {
+            sessionDao.incrementBlockedAttemptCount(id)
+        }
+
         override suspend fun totalActualDurationMs(
             startEpochMs: Long,
             endEpochMs: Long,

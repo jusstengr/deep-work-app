@@ -4,5 +4,6 @@
     <string name="tab_block">Block</string>
     <string name="tab_history">History</string>
     <string name="tab_profile">Profile</string>
+    <string name="accessibility_service_label">Deep Work focus support</string>
+    <string name="accessibility_service_description">Detects selected apps during an active focus commitment and returns to Home. It does not read screen content, messages, or anything you type.</string>
 </resources>
-
