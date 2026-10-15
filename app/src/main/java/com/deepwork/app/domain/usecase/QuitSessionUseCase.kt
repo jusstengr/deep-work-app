@@ -57,6 +57,8 @@ class QuitSessionUseCase(
             notificationController.restore(owner)
         }
 
+        val sessionAfterProtectionStopped = sessionRepository.getSession(session.id) ?: quittingSession
+
         val integrityEndEpochMs =
             if (timing.usesElapsedRealtime) {
                 session.startedAtEpochMs + actualDurationMs
@@ -66,14 +68,14 @@ class QuitSessionUseCase(
         val integrityEndElapsedRealtimeMs = session.startedAtElapsedRealtimeMs + actualDurationMs
         val integrity =
             integrityCalculator.calculate(
-                session = quittingSession,
+                session = sessionAfterProtectionStopped,
                 endedAtEpochMs = integrityEndEpochMs,
                 endedAtElapsedRealtimeMs = integrityEndElapsedRealtimeMs,
                 currentBootId = command.currentBootId,
                 healthEvents = healthEventRepository.observeEvents(owner).first(),
             )
         val finalizedSession =
-            quittingSession.copy(
+            sessionAfterProtectionStopped.copy(
                 integrityState = integrity.integrityState,
                 protectedDurationMs = integrity.protectedDurationMs,
             )

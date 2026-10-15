@@ -6,6 +6,10 @@
             android:name=".platform.accessibility.debug.M3VerificationActivity"
             android:exported="true"
             android:label="Deep Work M3 verification" />
+        <activity
+            android:name=".platform.notification.debug.M4VerificationActivity"
+            android:exported="true"
+            android:label="Deep Work M4 verification" />
     </application>
 
 </manifest>

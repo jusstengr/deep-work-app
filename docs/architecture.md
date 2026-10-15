@@ -420,7 +420,7 @@ data class EnforcementSnapshot(
 - Mechanism: `NotificationManager` interruption filter, gated by notification-policy access (user grants via a Settings screen; request only when the user turns notification protection on — PRD 13).
 - On enable: read and persist the **prior filter** (in the session/quick-block row, so a crash can't lose it), then set our filter.
 - On restore: restore the prior filter **only if the current filter is still the one we set** — if the user changed DND themselves, respect it and log `DND_FILTER_CHANGED_BY_USER`.
-- Filter level: use whatever the spike prototype validated. Never use "total silence" (`NONE`), which also mutes alarms. Recommendation: `PRIORITY` or `ALARMS` — confirm against the prototype code (Verification V-3).
+- Filter level: `PRIORITY` (product decision confirmed 2026-10-15). This respects the user's existing Android DND exceptions for calls, messages, and conversations. Never use "total silence" (`NONE`), which also mutes alarms.
 - Only Deep Work sessions use notification protection (Quick Block is app-blocking only, PRD 9.3/9.4) and at most one session is live, so no reference counting is needed.
 - Recovery: any live/finalizable session with a stored `priorInterruptionFilter` restores on the recovery pass.
 
@@ -658,7 +658,7 @@ Owner = who resolves. None blocks starting the build except where noted.
 |---|---|---|
 | V-1 | Launching `InterruptionActivity` from the Accessibility callback after the Home redirect works on tested OEMs | Full-screen-intent notification → toast-style message; Home redirect stays guaranteed |
 | V-2 | What the spike manifest actually declared; whether `TYPE_WINDOW_STATE_CHANGED` alone suffices (no window-content capability) | Add windows-changed only if a surface test fails without it |
-| V-3 | DND filter level validated in the prototype | `PRIORITY` or `ALARMS`; never `NONE` |
+| V-3 | DND filter level | `PRIORITY`, confirmed 2026-10-15; never `NONE` |
 | V-4 | Foreground-service type for Android 14+ and its Play declaration | Choose per target SDK rules |
 | V-5 | Battery-optimization intent that avoids the restricted permission | Open the system battery-optimization list screen |
 | V-6 | Advanced-protection detection API name/level; real Android 17 device test | Treat unexpected Accessibility loss on 17+ as `UNAVAILABLE` with generic explanation |

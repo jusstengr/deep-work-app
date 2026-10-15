@@ -158,7 +158,7 @@ M14 Cross-cutting QA: edge cases, real-device regression, Play submission prep
 
 **Build:**
 - `platform/notification/DndNotificationController` implementing the M2 interface (tech doc Section 8.3).
-- Read + persist prior interruption filter into the owning `SessionEntity.priorInterruptionFilter` before setting ours (**V-3: confirm exact filter level from the spike prototype — never `NONE`**).
+- Read + persist prior interruption filter into the owning `SessionEntity.priorInterruptionFilter` before setting ours (**V-3: `PRIORITY` is confirmed — never `NONE`**).
 - Restore-only-if-still-ours logic; log `DND_FILTER_CHANGED_BY_USER` when the user changed it independently.
 - Notification-policy-access permission request flow (contextual, only when the user turns the setting on).
 - Recall: **Deep Work sessions only** — Quick Block does not use this controller at all (client-confirmed, tech doc Section 8.3/8.2).
