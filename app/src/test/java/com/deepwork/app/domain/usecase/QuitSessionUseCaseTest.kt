@@ -13,6 +13,7 @@ import com.deepwork.app.domain.testdouble.FakeBlockingController
 import com.deepwork.app.domain.testdouble.FakeClock
 import com.deepwork.app.domain.testdouble.FakeHealthEventRepository
 import com.deepwork.app.domain.testdouble.FakeNotificationController
+import com.deepwork.app.domain.testdouble.FakeProtectionServiceController
 import com.deepwork.app.domain.testdouble.FakeSessionRepository
 import com.deepwork.app.domain.testdouble.testSession
 import kotlinx.coroutines.runBlocking
@@ -45,6 +46,7 @@ class QuitSessionUseCaseTest {
                 assertEquals(SessionStatus.QUIT, sessionRepository.storedSession(owner.id)?.status)
             }
             clock.advanceBy(3_000)
+            val protectionServiceController = FakeProtectionServiceController()
             val useCase =
                 QuitSessionUseCase(
                     sessionRepository = sessionRepository,
@@ -54,6 +56,7 @@ class QuitSessionUseCaseTest {
                     sessionTimeCalculator = SessionTimeCalculator(),
                     sessionStateMachine = SessionStateMachine(),
                     integrityCalculator = IntegrityCalculator(),
+                    protectionServiceController = protectionServiceController,
                     clock = clock,
                 )
 
@@ -64,6 +67,7 @@ class QuitSessionUseCaseTest {
             assertEquals(3_000L, quitSession.actualDurationMs)
             assertEquals(3_000L, quitSession.protectedDurationMs)
             assertEquals(1, blockingController.stoppedOwners.size)
+            assertEquals(1, protectionServiceController.reconciliationRequestCount)
             assertTrue(quitSession.quitReason?.isNotBlank() == true)
         }
 }

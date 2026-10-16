@@ -74,6 +74,40 @@ class DndNotificationController
             }
         }
 
+        override suspend fun recheck(owner: ProtectionOwner) {
+            if (owner.type != OwnerType.SESSION) {
+                return
+            }
+
+            controllerMutex.withLock {
+                if (!dndInterruptionFilterGateway.hasPolicyAccess()) {
+                    healthState.value = unavailableHealth()
+                    return
+                }
+
+                val session = sessionRepository.getSession(owner.id)
+                if (
+                    session == null ||
+                    !session.notificationProtectionEnabled ||
+                    session.priorInterruptionFilter == null
+                ) {
+                    healthState.value = unavailableHealth()
+                    return
+                }
+
+                healthState.value =
+                    if (dndInterruptionFilterGateway.isPriorityFilterActive()) {
+                        activeHealth()
+                    } else {
+                        HealthSnapshot(
+                            mechanism = Mechanism.NOTIFICATION,
+                            health = ProtectionHealth.DEGRADED,
+                            reason = HealthReason.DND_FILTER_CHANGED_BY_USER,
+                        )
+                    }
+            }
+        }
+
         override suspend fun restore(owner: ProtectionOwner) {
             if (owner.type != OwnerType.SESSION) {
                 return

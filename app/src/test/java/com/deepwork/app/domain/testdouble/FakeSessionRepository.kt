@@ -23,6 +23,13 @@ class FakeSessionRepository : SessionRepository {
                 .maxByOrNull(Session::startedAtEpochMs)
         }
 
+    override fun observeSessionsWithPriorInterruptionFilter(): Flow<List<Session>> =
+        sessions.map { values ->
+            values.values
+                .filter { session -> session.priorInterruptionFilter != null }
+                .sortedByDescending(Session::startedAtEpochMs)
+        }
+
     override fun observeSessionsInRange(
         startEpochMs: Long,
         endEpochMs: Long,

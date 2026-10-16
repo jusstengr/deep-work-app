@@ -9,6 +9,7 @@ import com.deepwork.app.domain.testdouble.FakeClock
 import com.deepwork.app.domain.testdouble.FakeHealthEventRepository
 import com.deepwork.app.domain.testdouble.FakeNotificationController
 import com.deepwork.app.domain.testdouble.FakePermissionChecker
+import com.deepwork.app.domain.testdouble.FakeProtectionServiceController
 import com.deepwork.app.domain.testdouble.FakeSessionRepository
 import com.deepwork.app.domain.testdouble.FakeSettingsRepository
 import kotlinx.coroutines.flow.first
@@ -25,6 +26,7 @@ class StartSessionUseCaseTest {
             val sessionRepository = FakeSessionRepository()
             val blockingController = FakeBlockingController()
             val notificationController = FakeNotificationController()
+            val protectionServiceController = FakeProtectionServiceController()
             val useCase =
                 StartSessionUseCase(
                     sessionRepository = sessionRepository,
@@ -32,6 +34,7 @@ class StartSessionUseCaseTest {
                     blockingController = blockingController,
                     notificationController = notificationController,
                     preconditionEvaluator = preconditionEvaluator(),
+                    protectionServiceController = protectionServiceController,
                     clock = FakeClock(),
                 )
             blockingController.onStartProtecting = { owner ->
@@ -53,6 +56,7 @@ class StartSessionUseCaseTest {
             assertEquals("Prepare the presentation", started.session.goal)
             assertEquals(1, blockingController.startedOwners.size)
             assertEquals(1, notificationController.enabledOwners.size)
+            assertEquals(1, protectionServiceController.startIfLiveProtectionExistsCallCount)
         }
 
     @Test
@@ -69,6 +73,7 @@ class StartSessionUseCaseTest {
                         preconditionEvaluator(
                             permissionChecker = FakePermissionChecker(accessibilityEnabled = false),
                         ),
+                    protectionServiceController = FakeProtectionServiceController(),
                     clock = FakeClock(),
                 )
 
@@ -104,6 +109,7 @@ class StartSessionUseCaseTest {
                         preconditionEvaluator(
                             permissionChecker = FakePermissionChecker(accessibilityConnected = false),
                         ),
+                    protectionServiceController = FakeProtectionServiceController(),
                     clock = FakeClock(),
                 )
 

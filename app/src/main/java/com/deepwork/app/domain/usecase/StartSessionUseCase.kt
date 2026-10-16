@@ -13,6 +13,7 @@ import com.deepwork.app.domain.model.SessionStatus
 import com.deepwork.app.domain.repository.BlockingController
 import com.deepwork.app.domain.repository.HealthEventRepository
 import com.deepwork.app.domain.repository.NotificationController
+import com.deepwork.app.domain.repository.ProtectionServiceController
 import com.deepwork.app.domain.repository.SessionRepository
 import kotlinx.coroutines.flow.first
 import java.util.UUID
@@ -23,6 +24,7 @@ class StartSessionUseCase(
     private val blockingController: BlockingController,
     private val notificationController: NotificationController,
     private val preconditionEvaluator: ProtectionPreconditionEvaluator,
+    private val protectionServiceController: ProtectionServiceController,
     private val clock: Clock,
 ) {
     suspend operator fun invoke(command: StartSessionCommand): StartSessionResult {
@@ -104,6 +106,7 @@ class StartSessionUseCase(
             notificationController.enable(owner)
             recordControllerHealth(owner, Mechanism.NOTIFICATION, notificationController.health.first())
         }
+        protectionServiceController.startIfLiveProtectionExists()
 
         return StartSessionResult.Started(
             session = session,

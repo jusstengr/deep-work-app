@@ -32,6 +32,8 @@ class FakeNotificationController : NotificationController {
             )
     }
 
+    override suspend fun recheck(owner: ProtectionOwner) = Unit
+
     override suspend fun restore(owner: ProtectionOwner) {
         restoredOwners += owner
         healthState.value =

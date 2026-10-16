@@ -6,4 +6,10 @@
     <string name="tab_profile">Profile</string>
     <string name="accessibility_service_label">Deep Work focus support</string>
     <string name="accessibility_service_description">Detects selected apps during an active focus commitment and returns to Home. It does not read screen content, messages, or anything you type.</string>
+    <string name="protection_service_notification_channel_name">Deep Work protection</string>
+    <string name="protection_service_notification_title">Deep Work protection is active</string>
+    <string name="protection_service_notification_text">Keeping your selected protection active.</string>
+    <string name="completion_notification_channel_name">Deep Work completion</string>
+    <string name="completion_notification_title">Deep Work session complete</string>
+    <string name="completion_notification_text">Your session is ready to reflect on.</string>
 </resources>

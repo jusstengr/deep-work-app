@@ -5,6 +5,7 @@ import com.deepwork.app.domain.testdouble.FakeBlockingController
 import com.deepwork.app.domain.testdouble.FakeClock
 import com.deepwork.app.domain.testdouble.FakeHealthEventRepository
 import com.deepwork.app.domain.testdouble.FakePermissionChecker
+import com.deepwork.app.domain.testdouble.FakeProtectionServiceController
 import com.deepwork.app.domain.testdouble.FakeQuickBlockRepository
 import com.deepwork.app.domain.testdouble.FakeSettingsRepository
 import kotlinx.coroutines.runBlocking
@@ -18,12 +19,14 @@ class StartQuickBlockUseCaseTest {
         runBlocking {
             val quickBlockRepository = FakeQuickBlockRepository()
             val blockingController = FakeBlockingController()
+            val protectionServiceController = FakeProtectionServiceController()
             val useCase =
                 StartQuickBlockUseCase(
                     quickBlockRepository = quickBlockRepository,
                     healthEventRepository = FakeHealthEventRepository(),
                     blockingController = blockingController,
                     preconditionEvaluator = preconditionEvaluator(),
+                    protectionServiceController = protectionServiceController,
                     clock = FakeClock(),
                 )
             blockingController.onStartProtecting = { owner ->
@@ -42,6 +45,7 @@ class StartQuickBlockUseCaseTest {
             val started = result as StartQuickBlockResult.Started
             assertEquals(60_000L, started.quickBlock.durationMs)
             assertEquals(1, blockingController.startedOwners.size)
+            assertEquals(1, protectionServiceController.startIfLiveProtectionExistsCallCount)
         }
 
     @Test
@@ -53,6 +57,7 @@ class StartQuickBlockUseCaseTest {
                     healthEventRepository = FakeHealthEventRepository(),
                     blockingController = FakeBlockingController(),
                     preconditionEvaluator = preconditionEvaluator(),
+                    protectionServiceController = FakeProtectionServiceController(),
                     clock = FakeClock(),
                 )
 

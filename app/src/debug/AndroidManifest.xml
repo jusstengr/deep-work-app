@@ -10,6 +10,10 @@
             android:name=".platform.notification.debug.M4VerificationActivity"
             android:exported="true"
             android:label="Deep Work M4 verification" />
+        <activity
+            android:name=".platform.service.debug.M5VerificationActivity"
+            android:exported="true"
+            android:label="Deep Work M5 verification" />
     </application>
 
 </manifest>

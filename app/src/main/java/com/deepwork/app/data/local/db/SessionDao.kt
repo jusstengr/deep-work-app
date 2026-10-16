@@ -24,6 +24,12 @@ interface SessionDao {
     )
     fun observeLiveSession(): Flow<SessionEntity?>
 
+    @Query(
+        "SELECT * FROM session WHERE priorInterruptionFilter IS NOT NULL " +
+            "ORDER BY startedAtEpochMs DESC",
+    )
+    fun observeWithPriorInterruptionFilter(): Flow<List<SessionEntity>>
+
     @Query("UPDATE session SET blockedAttemptCount = blockedAttemptCount + 1 WHERE id = :id")
     suspend fun incrementBlockedAttemptCount(id: String)
 

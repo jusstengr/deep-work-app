@@ -129,6 +129,30 @@ class DndNotificationControllerTest {
         }
 
     @Test
+    fun `recheck reports degraded when the user turns off our priority filter`() =
+        runBlocking {
+            val fixture = fixture()
+            fixture.sessionRepository.saveSession(testSession(notificationProtectionEnabled = true))
+            fixture.controller.enable(OWNER)
+            fixture.gateway.interruptionFilter = NotificationManager.INTERRUPTION_FILTER_ALL
+
+            fixture.controller.recheck(OWNER)
+
+            assertEquals(
+                ProtectionHealth.DEGRADED,
+                fixture.controller.health
+                    .first()
+                    .health,
+            )
+            assertEquals(
+                HealthReason.DND_FILTER_CHANGED_BY_USER,
+                fixture.controller.health
+                    .first()
+                    .reason,
+            )
+        }
+
+    @Test
     fun `quick blocks do not change the notification interruption filter`() =
         runBlocking {
             val fixture = fixture()

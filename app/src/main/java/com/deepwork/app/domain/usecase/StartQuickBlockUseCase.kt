@@ -9,6 +9,7 @@ import com.deepwork.app.domain.model.ProtectionOwner
 import com.deepwork.app.domain.model.QuickBlock
 import com.deepwork.app.domain.repository.BlockingController
 import com.deepwork.app.domain.repository.HealthEventRepository
+import com.deepwork.app.domain.repository.ProtectionServiceController
 import com.deepwork.app.domain.repository.QuickBlockRepository
 import kotlinx.coroutines.flow.first
 import java.util.UUID
@@ -18,6 +19,7 @@ class StartQuickBlockUseCase(
     private val healthEventRepository: HealthEventRepository,
     private val blockingController: BlockingController,
     private val preconditionEvaluator: ProtectionPreconditionEvaluator,
+    private val protectionServiceController: ProtectionServiceController,
     private val clock: Clock,
 ) {
     suspend operator fun invoke(command: StartQuickBlockCommand): StartQuickBlockResult {
@@ -90,6 +92,7 @@ class StartQuickBlockUseCase(
                 ),
             )
         }
+        protectionServiceController.startIfLiveProtectionExists()
 
         return StartQuickBlockResult.Started(
             quickBlock = quickBlock,

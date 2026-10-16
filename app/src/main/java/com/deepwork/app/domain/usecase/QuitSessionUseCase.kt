@@ -8,6 +8,7 @@ import com.deepwork.app.domain.protection.IntegrityCalculator
 import com.deepwork.app.domain.repository.BlockingController
 import com.deepwork.app.domain.repository.HealthEventRepository
 import com.deepwork.app.domain.repository.NotificationController
+import com.deepwork.app.domain.repository.ProtectionServiceController
 import com.deepwork.app.domain.repository.SessionRepository
 import com.deepwork.app.domain.session.SessionStateMachine
 import com.deepwork.app.domain.session.SessionTimeCalculator
@@ -21,6 +22,7 @@ class QuitSessionUseCase(
     private val sessionTimeCalculator: SessionTimeCalculator,
     private val sessionStateMachine: SessionStateMachine,
     private val integrityCalculator: IntegrityCalculator,
+    private val protectionServiceController: ProtectionServiceController,
     private val clock: Clock,
 ) {
     suspend operator fun invoke(command: QuitSessionCommand): QuitSessionResult {
@@ -81,6 +83,7 @@ class QuitSessionUseCase(
             )
 
         sessionRepository.saveSession(finalizedSession)
+        protectionServiceController.requestReconciliation()
 
         return QuitSessionResult.Quit(finalizedSession)
     }

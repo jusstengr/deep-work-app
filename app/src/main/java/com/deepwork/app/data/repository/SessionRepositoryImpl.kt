@@ -25,6 +25,11 @@ class SessionRepositoryImpl
         override fun observeLiveSession(): Flow<Session?> =
             sessionDao.observeLiveSession().map { session -> session?.toDomain() }
 
+        override fun observeSessionsWithPriorInterruptionFilter(): Flow<List<Session>> =
+            sessionDao.observeWithPriorInterruptionFilter().map { sessions ->
+                sessions.map { session -> session.toDomain() }
+            }
+
         override fun observeSessionsInRange(
             startEpochMs: Long,
             endEpochMs: Long,

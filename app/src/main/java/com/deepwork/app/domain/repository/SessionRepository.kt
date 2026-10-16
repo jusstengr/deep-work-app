@@ -11,6 +11,8 @@ interface SessionRepository {
 
     fun observeLiveSession(): Flow<Session?>
 
+    fun observeSessionsWithPriorInterruptionFilter(): Flow<List<Session>>
+
     fun observeSessionsInRange(
         startEpochMs: Long,
         endEpochMs: Long,
