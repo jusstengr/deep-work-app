@@ -12,6 +12,7 @@ import com.deepwork.app.domain.protection.IntegrityCalculator
 import com.deepwork.app.domain.repository.BlockingController
 import com.deepwork.app.domain.repository.HealthEventRepository
 import com.deepwork.app.domain.repository.NotificationController
+import com.deepwork.app.domain.repository.PermissionStateObserver
 import com.deepwork.app.domain.repository.QuickBlockRepository
 import com.deepwork.app.domain.repository.SessionRepository
 import com.deepwork.app.domain.session.SessionRecovery
@@ -36,6 +37,7 @@ class ProtectionCoordinator
         private val healthEventRepository: HealthEventRepository,
         private val blockingController: BlockingController,
         private val notificationController: NotificationController,
+        private val permissionStateObserver: PermissionStateObserver,
         private val sessionCompletionNotifier: SessionCompletionNotifier,
         private val bootIdProvider: BootIdProvider,
         private val diagnosticLogger: DiagnosticLogger,
@@ -48,6 +50,7 @@ class ProtectionCoordinator
 
         fun startMonitoring(scope: CoroutineScope) {
             stopMonitoring()
+            permissionStateObserver.startMonitoring(scope)
             healthMonitorJobs =
                 listOf(
                     scope.launch {
@@ -62,10 +65,12 @@ class ProtectionCoordinator
         fun stopMonitoring() {
             healthMonitorJobs.forEach(Job::cancel)
             healthMonitorJobs = emptyList()
+            permissionStateObserver.stopMonitoring()
         }
 
         suspend fun reconcile(): ProtectionReconciliationResult =
             reconciliationMutex.withLock {
+                permissionStateObserver.refresh()
                 val currentBootId = bootIdProvider.currentBootId()
                 val liveSession = sessionRepository.observeLiveSession().first()
                 val sessionHasProtection =

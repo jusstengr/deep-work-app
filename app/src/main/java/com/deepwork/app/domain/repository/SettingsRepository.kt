@@ -8,5 +8,12 @@ interface SettingsRepository {
 
     suspend fun updateSettings(settings: Settings)
 
+    suspend fun updateAccessibilityConsent(
+        grantedAtEpochMs: Long,
+        disclosureVersion: Int,
+    )
+
+    suspend fun acknowledgeOemGuidance()
+
     suspend fun clearSettings()
 }

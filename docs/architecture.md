@@ -89,7 +89,7 @@ is a bug even if the feature "works".
 - `compileSdk`: latest stable installed in Android Studio (Android SDK Platform API 37 was offered in setup).
 - `targetSdk`: latest stable at build time; re-check Google Play's target-API requirement at submission.
 - `minSdk`: **30, locked (D-1)** — oldest tested device is Android 11. `26` is possible but everything below 30 is untested.
-- Gate newer APIs with `Build.VERSION.SDK_INT` checks: `POST_NOTIFICATIONS` (33+), foreground-service types (34+), Advanced Protection detection (newest APIs — verify exact level at build).
+- Gate newer APIs with `Build.VERSION.SDK_INT` checks: `POST_NOTIFICATIONS` (33+), foreground-service types (34+), and Advanced Protection detection (36+).
 - `applicationId` is a placeholder (`com.deepwork.app`) until the client confirms it; **it cannot be changed after Play publishing.**
 
 ---
@@ -197,7 +197,7 @@ enum class HealthReason {
 
 | Mechanism | ACTIVE when | UNAVAILABLE when | DEGRADED when |
 |---|---|---|---|
-| App blocking | Consent recorded **and** Accessibility service enabled **and** connected signal received **and** AAPM not enabled | Any of those fails | Blocking works but a known risk factor exists (e.g. foreground service not running, so health can't be monitored) |
+| App blocking | Consent recorded **and** Accessibility service enabled **and** connected signal received **and** foreground-notification permission granted when required | Any required signal fails. When AAPM is enabled *and* the service is no longer enabled or connected, use `ADVANCED_PROTECTION_ENABLED` as the reason. AAPM alone does not make blocking unavailable. | Blocking works but a known risk factor exists (e.g. foreground service not running, so health can't be monitored) |
 | Notification protection (only if the user enabled it) | DND access granted and our filter is set | Access missing | Filter was changed by the user mid-protection |
 
 Rules:
@@ -445,16 +445,17 @@ data class EnforcementSnapshot(
 | Accessibility service | First time blocking is needed, **after** the standalone disclosure + affirmative consent screen | Store `accessibility_consent_at` + `accessibility_disclosure_version`; re-show if the copy version changes |
 | DND policy access | When user turns on notification protection | Opens system Settings; re-check on resume |
 | `POST_NOTIFICATIONS` (33+) | Before first protected start | Needed for the foreground notification |
-| Battery optimization | During OEM guidance, advisory | Prefer opening the system battery-optimization *list* screen. The direct "request ignore" permission has Play restrictions — **Verification V-5** |
+| `QUERY_ADVANCED_PROTECTION_MODE` (36+) | Manifest only | Lets the detector read and observe Android Advanced Protection Mode; approved exception to the normal permission list |
+| Battery optimization | During OEM guidance, advisory | Open Deep Work's app-details settings so the user can find their OEM's background-activity controls. Never use the direct "request ignore" permission, which has Play restrictions. |
 | `RECEIVE_BOOT_COMPLETED` | Manifest only | — |
 | **Not requested** | — | `INTERNET`, `PACKAGE_USAGE_STATS`, `SYSTEM_ALERT_WINDOW`, `QUERY_ALL_PACKAGES`, exact-alarm permissions |
 
 A `PermissionStateObserver` re-checks on `onResume` and while protection is live, feeding `HealthReason` transitions. Disclosure copy template: PRD 9.2. Consent-declined path: timers/goals/reflection still work, blocking shown as unavailable, disclosure re-openable from Settings (journey map Section 3).
 
-### 8.7 Advanced Protection Mode (Android 17+)
+### 8.7 Advanced Protection Mode (Android 16+, API 36)
 
-- `AdvancedProtectionDetector` wraps the platform's advanced-protection API behind `SDK_INT` guards. **Verification V-6:** confirm the exact class/method and minimum API level, and test on a real Android 17 device when one is available (fast follow — not a build blocker).
-- If enabled → app-blocking health `UNAVAILABLE(ADVANCED_PROTECTION_ENABLED)`; UI explains that a device security setting is the cause and that only the user can change it. No workaround is attempted.
+- `AdvancedProtectionDetector` uses `AdvancedProtectionManager` behind an `SDK_INT >= 36` guard, declares `QUERY_ADVANCED_PROTECTION_MODE`, reads `isAdvancedProtectionEnabled` on initialization, and registers the runtime callback. **Verification V-6:** test this detector on a real Android 16/API 36+ device when one is available (fast follow — not a build blocker).
+- Accessibility enabled/connected state remains the source of truth. If AAPM is on but the service remains enabled and connected, blocking can remain `ACTIVE`. If AAPM is on and the service is no longer enabled or connected, app-blocking health is `UNAVAILABLE(ADVANCED_PROTECTION_ENABLED)` with honest copy. No workaround is attempted.
 
 ### 8.8 OEM guidance
 
@@ -590,7 +591,7 @@ Rules:
 | Force-stop | Cannot self-recover (Android rule). Health = `UNAVAILABLE`; user re-enables Accessibility; "Verifying…" waits for connected signal | Expected behavior, documented |
 | Battery Saver / long idle (Doze) | Heartbeats may be delayed; state-based health unaffected | Passed |
 | Permission revoked mid-session | `PermissionStateObserver` + service callbacks → `UNAVAILABLE`, session `INTERRUPTED`, repair prompt, timeline records the gap | Passed |
-| Advanced Protection Mode (Android 17+) | Detector → `UNAVAILABLE(ADVANCED_PROTECTION_ENABLED)` + honest copy | Designed; real-device check pending (V-6) |
+| Advanced Protection Mode (Android 16+, API 36) | Detector observes AAPM; if it coincides with a lost enabled/connected Accessibility service, report `UNAVAILABLE(ADVANCED_PROTECTION_ENABLED)` + honest copy | Designed; real-device check pending (V-6) |
 | Process killed | Room state + `SessionRecovery` on next launch/boot | Designed |
 | System time change | Same-boot math uses `elapsedRealtime`; anomaly flagged | Designed |
 | Time zone change | Stored `zoneId` used for day-bucketing | Designed |
@@ -660,11 +661,11 @@ Owner = who resolves. None blocks starting the build except where noted.
 | V-2 | What the spike manifest actually declared; whether `TYPE_WINDOW_STATE_CHANGED` alone suffices (no window-content capability) | Add windows-changed only if a surface test fails without it |
 | V-3 | DND filter level | `PRIORITY`, confirmed 2026-10-15; never `NONE` |
 | V-4 | Foreground-service type for Android 14+ and its Play declaration | Choose per target SDK rules |
-| V-5 | Battery-optimization intent that avoids the restricted permission | Open the system battery-optimization list screen |
-| V-6 | Advanced-protection detection API name/level; real Android 17 device test | Treat unexpected Accessibility loss on 17+ as `UNAVAILABLE` with generic explanation |
+| V-5 | OEM guidance link without the restricted battery-exemption request | Open Deep Work's app-details settings screen |
+| V-6 | `AdvancedProtectionManager` detection and callback on a real Android 16/API 36+ device | Treat any unexpected Accessibility loss as `UNAVAILABLE`; use the AAPM reason only when the detector is enabled |
 
 ### Evidence still pending (from `feasibility_conclusion.md`, fast follow)
-POCO/Xiaomi-ecosystem testing · Manufacturer Setting Drift results (24–48 h) · real Android 17 device check.
+POCO/Xiaomi-ecosystem testing · Manufacturer Setting Drift results (24–48 h) · real Android 16/API 36+ device check.
 
 ---
 

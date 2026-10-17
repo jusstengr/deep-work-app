@@ -12,6 +12,7 @@ import com.deepwork.app.domain.testdouble.FakeClock
 import com.deepwork.app.domain.testdouble.FakeDiagnosticEventRepository
 import com.deepwork.app.domain.testdouble.FakeHealthEventRepository
 import com.deepwork.app.domain.testdouble.FakeNotificationController
+import com.deepwork.app.domain.testdouble.FakePermissionStateObserver
 import com.deepwork.app.domain.testdouble.FakeQuickBlockRepository
 import com.deepwork.app.domain.testdouble.FakeSessionRepository
 import com.deepwork.app.domain.testdouble.testSession
@@ -120,6 +121,7 @@ class ProtectionCoordinatorTest {
         val quickBlockRepository = FakeQuickBlockRepository()
         val blockingController = FakeBlockingController()
         val notificationController = FakeNotificationController()
+        val permissionStateObserver = FakePermissionStateObserver()
         return Fixture(
             coordinator =
                 ProtectionCoordinator(
@@ -128,6 +130,7 @@ class ProtectionCoordinatorTest {
                     healthEventRepository = healthEventRepository,
                     blockingController = blockingController,
                     notificationController = notificationController,
+                    permissionStateObserver = permissionStateObserver,
                     sessionCompletionNotifier = completionNotifier,
                     bootIdProvider = FakeBootIdProvider(),
                     diagnosticLogger = DiagnosticLogger(diagnosticEventRepository, clock),

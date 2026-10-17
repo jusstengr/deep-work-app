@@ -23,6 +23,22 @@ class SettingsDataStore
             }
         }
 
+        suspend fun updateAccessibilityConsent(
+            grantedAtEpochMs: Long,
+            disclosureVersion: Int,
+        ) {
+            dataStore.edit { preferences ->
+                preferences[SettingsPreferenceKeys.accessibilityConsentAt] = grantedAtEpochMs
+                preferences[SettingsPreferenceKeys.accessibilityDisclosureVersion] = disclosureVersion
+            }
+        }
+
+        suspend fun acknowledgeOemGuidance() {
+            dataStore.edit { preferences ->
+                preferences[SettingsPreferenceKeys.oemGuidanceAcknowledged] = true
+            }
+        }
+
         suspend fun clearSettings() {
             dataStore.edit { preferences ->
                 preferences.clear()

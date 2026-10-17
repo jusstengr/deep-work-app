@@ -19,6 +19,20 @@ class SettingsRepositoryImpl
             settingsDataStore.updateSettings(settings)
         }
 
+        override suspend fun updateAccessibilityConsent(
+            grantedAtEpochMs: Long,
+            disclosureVersion: Int,
+        ) {
+            settingsDataStore.updateAccessibilityConsent(
+                grantedAtEpochMs = grantedAtEpochMs,
+                disclosureVersion = disclosureVersion,
+            )
+        }
+
+        override suspend fun acknowledgeOemGuidance() {
+            settingsDataStore.acknowledgeOemGuidance()
+        }
+
         override suspend fun clearSettings() {
             settingsDataStore.clearSettings()
         }

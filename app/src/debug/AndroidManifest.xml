@@ -14,6 +14,14 @@
             android:name=".platform.service.debug.M5VerificationActivity"
             android:exported="true"
             android:label="Deep Work M5 verification" />
+        <activity
+            android:name=".feature.onboarding.debug.M6ConsentVerificationActivity"
+            android:exported="true"
+            android:label="Deep Work accessibility access" />
+        <activity
+            android:name=".feature.onboarding.debug.M6OemGuidanceVerificationActivity"
+            android:exported="true"
+            android:label="Deep Work device guidance" />
     </application>
 
 </manifest>

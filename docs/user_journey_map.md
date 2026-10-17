@@ -261,15 +261,15 @@ supports it\
 → User can be directed to Android Settings\
 → Permission state is re-checked on return
 
-### Android Advanced Protection Mode enabled (Android 17+)
+### Android Advanced Protection Mode enabled (Android 16+, API 36)
 
 → User enables Android's device-wide "Advanced Protection Mode" in
 system security settings\
-→ Android automatically revokes Deep Work's Accessibility access\
-→ Deep Work detects this via the `AdvancedProtectionManager` API\
-→ Protection is shown as unavailable, with a clear explanation that a
-device security setting is the cause --- not a bug, not something Deep
-Work can restore on its own\
+→ Deep Work detects the setting via `AdvancedProtectionManager` on API 36+\
+→ Accessibility enabled/connected state remains the capability signal\
+→ If AAPM is on and the service is no longer enabled or connected, protection
+is shown as unavailable with a clear explanation that a device security
+setting is the cause --- not a bug, not something Deep Work can restore on its own\
 → There is no in-app workaround; the user would need to disable
 Advanced Protection Mode themselves to restore blocking (PRD Section
 9.2)

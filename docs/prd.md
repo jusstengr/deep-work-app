@@ -368,14 +368,14 @@ app may render briefly before the redirect completes, and rapid
 repeated launches cannot be promised a mathematically zero bypass rate.
 Product copy must never claim the block is impossible to bypass.
 
-**Known device-security edge case:** on Android 17+, if the user has
-enabled Android's "Advanced Protection Mode," the OS automatically
-revokes this app's Accessibility access and the user cannot re-grant it
-without disabling that mode themselves — there is no workaround. The
-app must detect this (`AdvancedProtectionManager` API) and honestly
-report protection as unavailable with a clear explanation, the same as
-any other revoked-permission case (Section 15). This is a documented,
-accepted limitation, not a build blocker — see Section 12.
+**Known device-security edge case:** on Android 16/API 36+, the app can
+observe Android's "Advanced Protection Mode" through
+`AdvancedProtectionManager`. Accessibility enabled/connected state remains
+the source of truth: AAPM alone does not make protection unavailable. If AAPM
+is on and the service is no longer enabled or connected, the app reports
+protection as unavailable with a clear explanation. No workaround is
+attempted; only the user can change the device security setting. This is a
+documented, accepted limitation, not a build blocker — see Section 12.
 
 *Possible future extension (Section 7.3, not requested by client):*
 categories, schedules, conditional rules, location/Wi-Fi triggers. Not
@@ -617,9 +617,10 @@ detected target apps late or inconsistently on modern devices.
 - `AccessibilityService` requires explicit user consent via an in-app
   disclosure before Android Settings (Section 13), and carries Google
   Play disclosure/Data-safety requirements before submission.
-- On Android 17+, a user-enabled "Advanced Protection Mode" revokes
-  this app's Accessibility access with no in-app workaround; the app
-  must detect and honestly report this (Section 9.2).
+- On Android 16/API 36+, the app observes user-enabled "Advanced Protection
+  Mode". If AAPM is on and Accessibility is no longer enabled or connected,
+  it honestly reports protection as unavailable with no in-app workaround
+  (Section 9.2).
 - Force-stopping the app halts protection; the app does not attempt to
   silently self-restart without the user re-enabling Accessibility —
   this is expected Android behavior, not a defect.
@@ -633,7 +634,7 @@ detected target apps late or inconsistently on modern devices.
 blocker:** POCO/Xiaomi-ecosystem device testing, Manufacturer Setting
 Drift results (24–48 hour passive monitoring) on all tested devices,
 and real-device confirmation that `AdvancedProtectionManager` detection
-behaves as expected on an actual Android 17 device. `feasibility_conclusion.md`
+behaves as expected on an actual Android 16/API 36+ device. `feasibility_conclusion.md`
 is the source of truth for these — update it, not this PRD, as further
 evidence comes in.
 
@@ -692,9 +693,9 @@ The product must explicitly define behavior for: screen locked during a
 session, phone reboot, app force-stop, battery saver, user changes
 system time, time zone changes, uninstall/reinstall, required permission
 disabled mid-session, blocking service stops, background execution
-restrictions, user-enabled Android "Advanced Protection Mode" revoking
-Accessibility access (Android 17+, detected via
-`AdvancedProtectionManager`), and attempts to open blocked apps via
+restrictions, user-enabled Android "Advanced Protection Mode" (detected via
+`AdvancedProtectionManager` on Android 16/API 36+) coinciding with lost
+Accessibility access, and attempts to open blocked apps via
 other surfaces (notification shade, recents, app search, widgets, split
 screen, picture-in-picture, deep links — coverage here is dependent on
 the confirmed `AccessibilityService` approach and should be verified

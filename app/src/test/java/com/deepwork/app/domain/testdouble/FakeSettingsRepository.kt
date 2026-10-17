@@ -16,6 +16,21 @@ class FakeSettingsRepository(
         settingsState.value = settings
     }
 
+    override suspend fun updateAccessibilityConsent(
+        grantedAtEpochMs: Long,
+        disclosureVersion: Int,
+    ) {
+        settingsState.value =
+            settingsState.value.copy(
+                accessibilityConsentAt = grantedAtEpochMs,
+                accessibilityDisclosureVersion = disclosureVersion,
+            )
+    }
+
+    override suspend fun acknowledgeOemGuidance() {
+        settingsState.value = settingsState.value.copy(oemGuidanceAcknowledged = true)
+    }
+
     override suspend fun clearSettings() {
         settingsState.value = Settings()
     }

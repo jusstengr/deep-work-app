@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.lifecycleScope
 import com.deepwork.app.core.ui.theme.DeepWorkTheme
+import com.deepwork.app.domain.repository.PermissionStateObserver
 import com.deepwork.app.domain.repository.ProtectionServiceController
 import com.deepwork.app.navigation.DeepWorkApp
 import dagger.hilt.android.AndroidEntryPoint
@@ -16,6 +17,9 @@ import javax.inject.Inject
 class MainActivity : ComponentActivity() {
     @Inject
     lateinit var protectionServiceController: ProtectionServiceController
+
+    @Inject
+    lateinit var permissionStateObserver: PermissionStateObserver
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -30,6 +34,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         lifecycleScope.launch {
+            permissionStateObserver.refresh()
             protectionServiceController.startIfLiveProtectionExists()
         }
     }
