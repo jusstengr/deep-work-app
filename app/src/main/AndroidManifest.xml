@@ -36,6 +36,11 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".feature.interruption.InterruptionActivity"
+            android:excludeFromRecents="true"
+            android:exported="false" />
+
         <service
             android:name=".platform.accessibility.DeepWorkAccessibilityService"
             android:exported="true"

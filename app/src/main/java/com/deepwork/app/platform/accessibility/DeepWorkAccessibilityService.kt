@@ -36,6 +36,9 @@ class DeepWorkAccessibilityService : AccessibilityService() {
     @Inject
     lateinit var diagnosticLogger: DiagnosticLogger
 
+    @Inject
+    lateinit var interruptionActivityLauncher: InterruptionActivityLauncher
+
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     @Volatile
@@ -67,6 +70,7 @@ class DeepWorkAccessibilityService : AccessibilityService() {
         val nowElapsedRealtimeMs = SystemClock.elapsedRealtime()
         val snapshot = enforcementSnapshotStore.current()
         val owner = snapshot.ownersByPackage[packageName] ?: return
+        val ownerWindow = snapshot.ownerWindows[owner] ?: return
         if (
             !snapshot.isPackageBlocked(
                 packageName = packageName,
@@ -81,6 +85,13 @@ class DeepWorkAccessibilityService : AccessibilityService() {
         }
 
         val redirectSucceeded = performGlobalAction(GLOBAL_ACTION_HOME)
+        if (redirectSucceeded) {
+            interruptionActivityLauncher.launch(
+                source = this,
+                owner = owner,
+                ownerWindow = ownerWindow,
+            )
+        }
         serviceScope.launch {
             diagnosticLogger.log(EVENT_APP_DETECTED, packageName)
             blockAttemptRecorder.record(owner, packageName, redirectSucceeded)
