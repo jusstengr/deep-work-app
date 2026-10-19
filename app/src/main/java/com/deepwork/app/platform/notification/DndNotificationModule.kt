@@ -2,6 +2,7 @@ package com.deepwork.app.platform.notification
 
 import android.app.NotificationManager
 import android.content.Context
+import com.deepwork.app.domain.repository.DndPolicyAccessNavigator
 import com.deepwork.app.domain.repository.NotificationController
 import dagger.Binds
 import dagger.Module
@@ -20,6 +21,9 @@ abstract class DndNotificationModule {
 
     @Binds
     abstract fun bindNotificationController(implementation: DndNotificationController): NotificationController
+
+    @Binds
+    abstract fun bindDndPolicyAccessNavigator(implementation: DndPolicyAccessLauncher): DndPolicyAccessNavigator
 
     companion object {
         @Provides

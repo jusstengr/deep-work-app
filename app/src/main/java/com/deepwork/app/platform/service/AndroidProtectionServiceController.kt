@@ -16,15 +16,13 @@ class AndroidProtectionServiceController
         @ApplicationContext private val context: Context,
         private val sessionRepository: SessionRepository,
         private val quickBlockRepository: QuickBlockRepository,
+        private val completionAlarmScheduler: CompletionAlarmScheduler,
     ) : ProtectionServiceController {
         override suspend fun startIfLiveProtectionExists() {
             val session = sessionRepository.observeLiveSession().first()
             val quickBlocks = quickBlockRepository.observeUnfinalizedQuickBlocks().first()
-            val sessionNeedsProtection =
-                session?.let { value ->
-                    value.blockedApps.isNotEmpty() || value.notificationProtectionEnabled
-                } == true
-            if (sessionNeedsProtection || quickBlocks.isNotEmpty()) {
+            if (session != null || quickBlocks.isNotEmpty()) {
+                completionAlarmScheduler.scheduleNextCompletion()
                 requestReconciliation()
             }
         }

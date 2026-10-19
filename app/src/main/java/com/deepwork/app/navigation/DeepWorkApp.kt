@@ -7,7 +7,10 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.compose.rememberNavController
 
 @Composable
-fun DeepWorkApp() {
+fun DeepWorkApp(
+    onOpenAccessibilitySettings: () -> Unit,
+    onOpenDndPolicyAccess: () -> Unit,
+) {
     val navController = rememberNavController()
 
     Scaffold(
@@ -19,6 +22,8 @@ fun DeepWorkApp() {
         DeepWorkNavGraph(
             navController = navController,
             contentPadding = contentPadding,
+            onOpenAccessibilitySettings = onOpenAccessibilitySettings,
+            onOpenDndPolicyAccess = onOpenDndPolicyAccess,
         )
     }
 }

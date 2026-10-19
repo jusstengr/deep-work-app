@@ -2,6 +2,7 @@ package com.deepwork.app.platform.boot
 
 import android.content.Context
 import android.provider.Settings
+import com.deepwork.app.domain.repository.BootIdProvider
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton

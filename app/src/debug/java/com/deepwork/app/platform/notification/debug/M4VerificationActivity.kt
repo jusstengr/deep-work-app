@@ -21,7 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.deepwork.app.core.ui.theme.DeepWorkTheme
-import com.deepwork.app.platform.notification.DndPolicyAccessLauncher
+import com.deepwork.app.domain.repository.DndPolicyAccessNavigator
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -32,7 +32,7 @@ class M4VerificationActivity : ComponentActivity() {
     lateinit var m4VerificationController: M4VerificationController
 
     @Inject
-    lateinit var dndPolicyAccessLauncher: DndPolicyAccessLauncher
+    lateinit var dndPolicyAccessNavigator: DndPolicyAccessNavigator
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -50,7 +50,7 @@ class M4VerificationActivity : ComponentActivity() {
                     ) {
                         Text(text = "M4 DND verification", style = MaterialTheme.typography.headlineSmall)
                         Button(
-                            onClick = { dndPolicyAccessLauncher.openSettings() },
+                            onClick = { dndPolicyAccessNavigator.openDndPolicyAccessSettings() },
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Text("Open Do Not Disturb access")

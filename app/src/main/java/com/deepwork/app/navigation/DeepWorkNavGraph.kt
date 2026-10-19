@@ -1,27 +1,95 @@
 package com.deepwork.app.navigation
 
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import com.deepwork.app.feature.focus.ActiveSessionScreen
+import com.deepwork.app.feature.focus.ActiveSessionViewModel
+import com.deepwork.app.feature.focus.FocusHomeScreen
+import com.deepwork.app.feature.focus.FocusHomeViewModel
+import com.deepwork.app.feature.focus.FocusRoutes
+import com.deepwork.app.feature.focus.SessionSetupScreen
+import com.deepwork.app.feature.focus.SessionSetupViewModel
+import com.deepwork.app.feature.onboarding.ui.AccessibilityConsentRoute
+import com.deepwork.app.feature.onboarding.ui.AccessibilityConsentViewModel
 
 @Composable
 fun DeepWorkNavGraph(
     navController: NavHostController,
     contentPadding: PaddingValues,
+    onOpenAccessibilitySettings: () -> Unit,
+    onOpenDndPolicyAccess: () -> Unit,
 ) {
+    val notificationPermissionLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
     NavHost(
         navController = navController,
         startDestination = DeepWorkTab.Focus.route,
         modifier = Modifier.padding(contentPadding),
     ) {
-        DeepWorkTab.entries.forEach { tab ->
-            composable(route = tab.route) {
-                EmptyTabDestination()
-            }
+        composable(route = DeepWorkTab.Focus.route) {
+            FocusHomeScreen(
+                viewModel = hiltViewModel<FocusHomeViewModel>(),
+                onStartDeepWork = { navController.navigate(FocusRoutes.SETUP) },
+                onOpenActiveSession = { navController.navigate(FocusRoutes.ACTIVE_SESSION) },
+            )
         }
+        composable(route = FocusRoutes.SETUP) {
+            val viewModel = hiltViewModel<SessionSetupViewModel>()
+            SessionSetupScreen(
+                viewModel = viewModel,
+                onOpenActiveSession = {
+                    navController.navigate(FocusRoutes.ACTIVE_SESSION) {
+                        launchSingleTop = true
+                    }
+                },
+                onOpenAppBlockingRepair = {
+                    viewModel.dismissUnavailableProtection()
+                    navController.navigate(FocusRoutes.ACCESSIBILITY_CONSENT)
+                },
+                onOpenDndAccess = {
+                    viewModel.dismissUnavailableProtection()
+                    onOpenDndPolicyAccess()
+                },
+                onRequestNotificationPermission = {
+                    viewModel.dismissUnavailableProtection()
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                },
+            )
+        }
+        composable(route = FocusRoutes.ACTIVE_SESSION) {
+            ActiveSessionScreen(
+                viewModel = hiltViewModel<ActiveSessionViewModel>(),
+                onSessionFinished = {
+                    navController.popBackStack(DeepWorkTab.Focus.route, inclusive = false)
+                },
+            )
+        }
+        composable(route = FocusRoutes.ACCESSIBILITY_CONSENT) {
+            AccessibilityConsentRoute(
+                viewModel = hiltViewModel<AccessibilityConsentViewModel>(),
+                onOpenAccessibilitySettings = onOpenAccessibilitySettings,
+                onDone = navController::popBackStack,
+            )
+        }
+        DeepWorkTab.entries
+            .filterNot { tab -> tab == DeepWorkTab.Focus }
+            .forEach { tab ->
+                composable(route = tab.route) {
+                    EmptyTabDestination()
+                }
+            }
     }
 }

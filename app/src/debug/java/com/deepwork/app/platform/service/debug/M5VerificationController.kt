@@ -6,11 +6,11 @@ import com.deepwork.app.domain.model.QuickBlock
 import com.deepwork.app.domain.model.Session
 import com.deepwork.app.domain.model.SessionStatus
 import com.deepwork.app.domain.repository.BlockingController
+import com.deepwork.app.domain.repository.BootIdProvider
 import com.deepwork.app.domain.repository.NotificationController
 import com.deepwork.app.domain.repository.ProtectionServiceController
 import com.deepwork.app.domain.repository.QuickBlockRepository
 import com.deepwork.app.domain.repository.SessionRepository
-import com.deepwork.app.platform.boot.BootIdProvider
 import com.deepwork.app.platform.service.ProtectionServiceRuntimeState
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow

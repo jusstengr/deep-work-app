@@ -1,0 +1,214 @@
+package com.deepwork.app.feature.focus
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.deepwork.app.domain.repository.BlocklistRepository
+import com.deepwork.app.domain.repository.BootIdProvider
+import com.deepwork.app.domain.repository.PermissionStateObserver
+import com.deepwork.app.domain.repository.SettingsRepository
+import com.deepwork.app.domain.usecase.StartSessionCommand
+import com.deepwork.app.domain.usecase.StartSessionResult
+import com.deepwork.app.domain.usecase.StartSessionUseCase
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class SessionSetupViewModel
+    @Inject
+    constructor(
+        private val blocklistRepository: BlocklistRepository,
+        private val bootIdProvider: BootIdProvider,
+        private val permissionStateObserver: PermissionStateObserver,
+        private val settingsRepository: SettingsRepository,
+        private val startSessionUseCase: StartSessionUseCase,
+    ) : ViewModel() {
+        private val state = MutableStateFlow(SessionSetupUiState())
+        private val navigationEvents = MutableSharedFlow<SessionSetupNavigation>(extraBufferCapacity = 1)
+
+        val uiState: StateFlow<SessionSetupUiState> = state.asStateFlow()
+        val navigation: SharedFlow<SessionSetupNavigation> = navigationEvents.asSharedFlow()
+
+        init {
+            viewModelScope.launch {
+                settingsRepository.settings.collect(::applyDefaultsIfNeeded)
+            }
+            viewModelScope.launch {
+                blocklistRepository.observeSavedBlockApps().collect(::updateSavedBlockApps)
+            }
+            viewModelScope.launch {
+                permissionStateObserver.appBlockingHealth.collect { health ->
+                    state.update { current -> current.copy(appBlockingHealth = health) }
+                }
+            }
+            refreshPlatformState()
+        }
+
+        fun updateGoal(value: String) {
+            state.update { current -> current.copy(goal = value, startError = null) }
+        }
+
+        fun selectDuration(selection: SessionDurationSelection) {
+            state.update { current ->
+                current.copy(
+                    durationSelection = selection,
+                    startError = null,
+                )
+            }
+        }
+
+        fun updateCustomDuration(value: String) {
+            state.update { current ->
+                current.copy(
+                    customDurationMinutes = value.filter(Char::isDigit).take(MAX_CUSTOM_DURATION_DIGITS),
+                    startError = null,
+                )
+            }
+        }
+
+        fun toggleBlockedPackage(packageName: String) {
+            state.update { current ->
+                val selectedPackages = current.selectedBlockedPackages.toMutableSet()
+                if (!selectedPackages.add(packageName)) {
+                    selectedPackages.remove(packageName)
+                }
+                current.copy(selectedBlockedPackages = selectedPackages)
+            }
+        }
+
+        fun setNotificationProtectionEnabled(enabled: Boolean) {
+            state.update { current -> current.copy(notificationProtectionEnabled = enabled) }
+        }
+
+        fun startSession(allowUnavailableProtection: Boolean = false) {
+            val current = state.value
+            val plannedDurationMinutes = current.plannedDurationMinutes
+            if (plannedDurationMinutes == null || plannedDurationMinutes <= 0) {
+                state.update { value -> value.copy(startError = "Choose a session duration.") }
+                return
+            }
+
+            viewModelScope.launch {
+                state.update {
+                    it.copy(
+                        isStarting = true,
+                        startError = null,
+                        unavailablePreconditions = emptyList(),
+                    )
+                }
+                permissionStateObserver.refresh()
+
+                when (
+                    val result =
+                        startSessionUseCase(
+                            StartSessionCommand(
+                                goal = current.goal,
+                                plannedDurationMs = plannedDurationMinutes * MILLIS_PER_MINUTE,
+                                blockedApps = current.selectedBlockedPackages,
+                                notificationProtectionEnabled = current.notificationProtectionEnabled,
+                                bootId = bootIdProvider.currentBootId(),
+                                allowUnavailableProtection = allowUnavailableProtection,
+                            ),
+                        )
+                ) {
+                    is StartSessionResult.Started -> {
+                        state.update { it.copy(isStarting = false) }
+                        navigationEvents.tryEmit(SessionSetupNavigation.ActiveSession)
+                    }
+
+                    is StartSessionResult.PreconditionsNotMet -> {
+                        state.update {
+                            it.copy(
+                                isStarting = false,
+                                unavailablePreconditions = result.preconditions,
+                            )
+                        }
+                    }
+
+                    is StartSessionResult.InvalidRequest -> {
+                        state.update { it.copy(isStarting = false, startError = result.message) }
+                    }
+
+                    StartSessionResult.SessionAlreadyLive -> {
+                        state.update { it.copy(isStarting = false) }
+                        navigationEvents.tryEmit(SessionSetupNavigation.ActiveSession)
+                    }
+                }
+            }
+        }
+
+        fun continueWithoutUnavailableProtection() {
+            state.update { current -> current.copy(unavailablePreconditions = emptyList()) }
+            startSession(allowUnavailableProtection = true)
+        }
+
+        fun dismissUnavailableProtection() {
+            state.update { current -> current.copy(unavailablePreconditions = emptyList()) }
+        }
+
+        fun onSystemSettingsReturned() {
+            refreshPlatformState()
+            dismissUnavailableProtection()
+        }
+
+        private fun applyDefaultsIfNeeded(settings: com.deepwork.app.domain.model.Settings) {
+            state.update { current ->
+                if (current.hasAppliedDefaults) {
+                    current
+                } else {
+                    current.copy(
+                        durationSelection = defaultDurationSelection(settings.defaultDurationMinutes),
+                        customDurationMinutes =
+                            if (settings.defaultDurationMinutes in PRESET_DURATION_MINUTES) {
+                                ""
+                            } else {
+                                settings.defaultDurationMinutes.toString()
+                            },
+                        notificationProtectionEnabled = settings.notificationProtectionDefault,
+                        hasAppliedDefaults = true,
+                    )
+                }
+            }
+        }
+
+        private fun updateSavedBlockApps(savedBlockApps: List<com.deepwork.app.domain.model.SavedBlockApp>) {
+            state.update { current ->
+                val availablePackages = savedBlockApps.mapTo(linkedSetOf()) { it.packageName }
+                current.copy(
+                    savedBlockApps = savedBlockApps,
+                    selectedBlockedPackages =
+                        if (current.hasLoadedSavedApps) {
+                            current.selectedBlockedPackages.intersect(availablePackages)
+                        } else {
+                            availablePackages
+                        },
+                    hasLoadedSavedApps = true,
+                )
+            }
+        }
+
+        private fun refreshPlatformState() {
+            viewModelScope.launch {
+                permissionStateObserver.refresh()
+            }
+        }
+
+        private fun defaultDurationSelection(minutes: Int): SessionDurationSelection =
+            SessionDurationSelection.entries.firstOrNull { it.minutes == minutes }
+                ?: SessionDurationSelection.CUSTOM
+
+        private companion object {
+            const val MAX_CUSTOM_DURATION_DIGITS = 4
+            const val MILLIS_PER_MINUTE = 60_000L
+            val PRESET_DURATION_MINUTES =
+                SessionDurationSelection.entries.mapNotNull(SessionDurationSelection::minutes).toSet()
+        }
+    }

@@ -10,13 +10,13 @@ import com.deepwork.app.domain.model.Session
 import com.deepwork.app.domain.model.SessionStatus
 import com.deepwork.app.domain.protection.IntegrityCalculator
 import com.deepwork.app.domain.repository.BlockingController
+import com.deepwork.app.domain.repository.BootIdProvider
 import com.deepwork.app.domain.repository.HealthEventRepository
 import com.deepwork.app.domain.repository.NotificationController
 import com.deepwork.app.domain.repository.PermissionStateObserver
 import com.deepwork.app.domain.repository.QuickBlockRepository
 import com.deepwork.app.domain.repository.SessionRepository
 import com.deepwork.app.domain.session.SessionRecovery
-import com.deepwork.app.platform.boot.BootIdProvider
 import com.deepwork.app.platform.diagnostics.DiagnosticLogger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -73,7 +73,7 @@ class ProtectionCoordinator
                 permissionStateObserver.refresh()
                 val currentBootId = bootIdProvider.currentBootId()
                 val liveSession = sessionRepository.observeLiveSession().first()
-                val sessionHasProtection =
+                val sessionIsLive =
                     liveSession?.let { session -> reconcileSession(session, currentBootId) } ?: false
                 val quickBlocks = quickBlockRepository.observeUnfinalizedQuickBlocks().first()
                 val quickBlockHasProtection =
@@ -84,7 +84,10 @@ class ProtectionCoordinator
                 restoreStaleDndFilters(liveSession?.id)
 
                 ProtectionReconciliationResult(
-                    hasLiveProtection = sessionHasProtection || quickBlockHasProtection,
+                    hasLiveProtection =
+                        quickBlockHasProtection ||
+                            (liveSession?.hasRequestedProtection() == true && sessionIsLive),
+                    hasLiveSession = sessionIsLive,
                 )
             }
 
@@ -120,9 +123,11 @@ class ProtectionCoordinator
                 recordHealthIfChanged(owner, notificationController.health.first())
             }
 
-            return recovery.session.blockedApps.isNotEmpty() ||
-                recovery.session.notificationProtectionEnabled
+            return true
         }
+
+        private fun Session.hasRequestedProtection(): Boolean =
+            blockedApps.isNotEmpty() || notificationProtectionEnabled
 
         private suspend fun finalizeSession(
             session: Session,

@@ -97,6 +97,23 @@ class ProtectionCoordinatorTest {
         }
 
     @Test
+    fun `reconcile keeps a session alive when the user continued without protection`() =
+        runBlocking {
+            val fixture = fixture()
+            fixture.sessionRepository.saveSession(
+                testSession(
+                    blockedApps = emptyList(),
+                    notificationProtectionEnabled = false,
+                ),
+            )
+
+            val result = fixture.coordinator.reconcile()
+
+            assertFalse(result.hasLiveProtection)
+            assertTrue(result.hasLiveSession)
+        }
+
+    @Test
     fun `reconcile restores a stale DND filter from a finalized session`() =
         runBlocking {
             val fixture = fixture()

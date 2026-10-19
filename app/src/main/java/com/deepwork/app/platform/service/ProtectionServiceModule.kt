@@ -1,10 +1,10 @@
 package com.deepwork.app.platform.service
 
 import com.deepwork.app.domain.protection.IntegrityCalculator
+import com.deepwork.app.domain.repository.BootIdProvider
 import com.deepwork.app.domain.repository.ProtectionServiceController
 import com.deepwork.app.domain.session.SessionRecovery
 import com.deepwork.app.platform.boot.AndroidBootIdProvider
-import com.deepwork.app.platform.boot.BootIdProvider
 import dagger.Binds
 import dagger.Module
 import dagger.Provides

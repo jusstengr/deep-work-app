@@ -139,6 +139,20 @@ class StartSessionUseCaseTest {
             assertEquals(0, blockingController.startedOwners.size)
         }
 
+    @Test
+    fun keepsAppBlockingAvailableWhenAdvancedProtectionIsEnabledAndServiceIsConnected() =
+        runBlocking {
+            val result =
+                preconditionEvaluator(
+                    permissionChecker = FakePermissionChecker(advancedProtection = true),
+                ).evaluate(
+                    appBlockingRequested = true,
+                    notificationProtectionRequested = false,
+                )
+
+            assertTrue(result.isEmpty())
+        }
+
     private fun preconditionEvaluator(
         permissionChecker: FakePermissionChecker = FakePermissionChecker(),
     ): ProtectionPreconditionEvaluator =

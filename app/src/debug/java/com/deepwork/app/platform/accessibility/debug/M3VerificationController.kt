@@ -6,9 +6,9 @@ import com.deepwork.app.domain.model.ProtectionOwner
 import com.deepwork.app.domain.model.QuickBlock
 import com.deepwork.app.domain.repository.BlockAttemptRepository
 import com.deepwork.app.domain.repository.BlockingController
+import com.deepwork.app.domain.repository.BootIdProvider
 import com.deepwork.app.domain.repository.HealthEventRepository
 import com.deepwork.app.domain.repository.QuickBlockRepository
-import com.deepwork.app.platform.accessibility.DeviceBootIdProvider
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import javax.inject.Inject
@@ -20,7 +20,7 @@ class M3VerificationController
         private val blockAttemptRepository: BlockAttemptRepository,
         private val healthEventRepository: HealthEventRepository,
         private val blockingController: BlockingController,
-        private val deviceBootIdProvider: DeviceBootIdProvider,
+        private val bootIdProvider: BootIdProvider,
         private val clock: Clock,
     ) {
         val report: Flow<M3VerificationReport> =
@@ -51,7 +51,7 @@ class M3VerificationController
                     id = OWNER.id,
                     startedAtEpochMs = startedAtEpochMs,
                     startedAtElapsedRealtimeMs = startedAtElapsedRealtimeMs,
-                    bootId = deviceBootIdProvider.currentBootId(),
+                    bootId = bootIdProvider.currentBootId(),
                     durationMs = VERIFICATION_DURATION_MS,
                     endsAtEpochMs = startedAtEpochMs + VERIFICATION_DURATION_MS,
                     blockedApps = listOf(normalizedPackage),

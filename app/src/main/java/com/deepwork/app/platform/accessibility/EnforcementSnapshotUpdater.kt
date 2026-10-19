@@ -1,6 +1,7 @@
 package com.deepwork.app.platform.accessibility
 
 import com.deepwork.app.core.time.Clock
+import com.deepwork.app.domain.repository.BootIdProvider
 import com.deepwork.app.domain.repository.QuickBlockRepository
 import com.deepwork.app.domain.repository.SessionRepository
 import com.deepwork.app.platform.apps.SystemPackageExclusions
@@ -22,7 +23,7 @@ class EnforcementSnapshotUpdater
         private val enforcementSnapshotFactory: EnforcementSnapshotFactory,
         private val enforcementSnapshotStore: EnforcementSnapshotStore,
         private val systemPackageExclusions: SystemPackageExclusions,
-        private val deviceBootIdProvider: DeviceBootIdProvider,
+        private val bootIdProvider: BootIdProvider,
         private val clock: Clock,
         private val accessibilityServiceConnectionState: AccessibilityServiceConnectionState,
         private val accessibilityHealthReporter: AccessibilityHealthReporter,
@@ -52,7 +53,7 @@ class EnforcementSnapshotUpdater
                                     excludedPackages = systemPackageExclusions.refresh(),
                                     nowElapsedRealtimeMs = clock.elapsedRealtimeMillis(),
                                     nowEpochMs = clock.currentTimeMillis(),
-                                    currentBootId = deviceBootIdProvider.currentBootId(),
+                                    currentBootId = bootIdProvider.currentBootId(),
                                 )
                             enforcementSnapshotStore.replace(snapshot)
                             accessibilityHealthReporter.report(

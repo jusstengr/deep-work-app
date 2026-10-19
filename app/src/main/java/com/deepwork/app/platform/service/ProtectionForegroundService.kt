@@ -30,6 +30,9 @@ class ProtectionForegroundService : Service() {
     @Inject
     lateinit var runtimeState: ProtectionServiceRuntimeState
 
+    @Inject
+    lateinit var completionAlarmScheduler: CompletionAlarmScheduler
+
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var reconciliationJob: Job? = null
 
@@ -50,7 +53,8 @@ class ProtectionForegroundService : Service() {
         reconciliationJob =
             serviceScope.launch {
                 val result = protectionCoordinator.reconcile()
-                if (!result.hasLiveProtection) {
+                completionAlarmScheduler.scheduleNextCompletion()
+                if (!result.hasLiveProtection && !result.hasLiveSession) {
                     stopSelf(startId)
                     return@launch
                 }
@@ -59,7 +63,8 @@ class ProtectionForegroundService : Service() {
                 while (isActive) {
                     delay(HEARTBEAT_INTERVAL_MS)
                     val heartbeatResult = protectionCoordinator.reconcile()
-                    if (!heartbeatResult.hasLiveProtection) {
+                    completionAlarmScheduler.scheduleNextCompletion()
+                    if (!heartbeatResult.hasLiveProtection && !heartbeatResult.hasLiveSession) {
                         stopSelf()
                         return@launch
                     }

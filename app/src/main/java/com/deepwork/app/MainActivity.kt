@@ -6,6 +6,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.lifecycleScope
 import com.deepwork.app.core.ui.theme.DeepWorkTheme
+import com.deepwork.app.domain.repository.AccessibilitySettingsNavigator
+import com.deepwork.app.domain.repository.DndPolicyAccessNavigator
 import com.deepwork.app.domain.repository.PermissionStateObserver
 import com.deepwork.app.domain.repository.ProtectionServiceController
 import com.deepwork.app.navigation.DeepWorkApp
@@ -21,12 +23,21 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var permissionStateObserver: PermissionStateObserver
 
+    @Inject
+    lateinit var accessibilitySettingsNavigator: AccessibilitySettingsNavigator
+
+    @Inject
+    lateinit var dndPolicyAccessNavigator: DndPolicyAccessNavigator
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             DeepWorkTheme {
-                DeepWorkApp()
+                DeepWorkApp(
+                    onOpenAccessibilitySettings = accessibilitySettingsNavigator::openAccessibilitySettings,
+                    onOpenDndPolicyAccess = dndPolicyAccessNavigator::openDndPolicyAccessSettings,
+                )
             }
         }
     }
