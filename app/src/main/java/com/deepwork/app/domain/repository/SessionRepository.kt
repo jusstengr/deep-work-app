@@ -11,6 +11,8 @@ interface SessionRepository {
 
     fun observeLiveSession(): Flow<Session?>
 
+    suspend fun getPendingReflectionPrompt(): Session?
+
     fun observeSessionsWithPriorInterruptionFilter(): Flow<List<Session>>
 
     fun observeSessionsInRange(

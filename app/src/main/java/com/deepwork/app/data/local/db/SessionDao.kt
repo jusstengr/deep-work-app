@@ -25,6 +25,14 @@ interface SessionDao {
     fun observeLiveSession(): Flow<SessionEntity?>
 
     @Query(
+        "SELECT * FROM session " +
+            "WHERE status IN ('COMPLETED', 'QUIT', 'INTERRUPTED_RECOVERED') " +
+            "AND goalOutcome IS NULL AND reflectionSkipCount = 1 " +
+            "ORDER BY endedAtEpochMs DESC LIMIT 1",
+    )
+    suspend fun getPendingReflectionPrompt(): SessionEntity?
+
+    @Query(
         "SELECT * FROM session WHERE priorInterruptionFilter IS NOT NULL " +
             "ORDER BY startedAtEpochMs DESC",
     )

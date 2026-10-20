@@ -46,7 +46,10 @@ class AndroidSessionCompletionNotifier
                 PendingIntent.getActivity(
                     context,
                     0,
-                    Intent(context, MainActivity::class.java),
+                    Intent(context, MainActivity::class.java).putExtra(
+                        MainActivity.EXTRA_REFLECTION_SESSION_ID,
+                        session.id,
+                    ),
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
                 )
             val notification =

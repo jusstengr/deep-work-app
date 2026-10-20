@@ -23,4 +23,5 @@ data class Session(
     val integrityState: IntegrityState,
     val protectedDurationMs: Long,
     val clockAnomaly: Boolean,
+    val reflectionSkipCount: Int = 0,
 )

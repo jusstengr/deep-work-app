@@ -23,6 +23,14 @@ class FakeSessionRepository : SessionRepository {
                 .maxByOrNull(Session::startedAtEpochMs)
         }
 
+    override suspend fun getPendingReflectionPrompt(): Session? =
+        sessions.value.values
+            .filter { session ->
+                session.status in REFLECTION_ELIGIBLE_STATUSES &&
+                    session.goalOutcome == null &&
+                    session.reflectionSkipCount == REFLECTION_REPROMPT_SKIP_COUNT
+            }.maxByOrNull { session -> session.endedAtEpochMs ?: Long.MIN_VALUE }
+
     override fun observeSessionsWithPriorInterruptionFilter(): Flow<List<Session>> =
         sessions.map { values ->
             values.values
@@ -120,5 +128,12 @@ class FakeSessionRepository : SessionRepository {
 
     private companion object {
         val LIVE_STATUSES = setOf(SessionStatus.ACTIVE, SessionStatus.INTERRUPTED)
+        val REFLECTION_ELIGIBLE_STATUSES =
+            setOf(
+                SessionStatus.COMPLETED,
+                SessionStatus.QUIT,
+                SessionStatus.INTERRUPTED_RECOVERED,
+            )
+        const val REFLECTION_REPROMPT_SKIP_COUNT = 1
     }
 }

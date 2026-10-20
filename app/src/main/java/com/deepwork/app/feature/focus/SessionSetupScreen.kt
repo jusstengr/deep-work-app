@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -28,8 +30,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -54,6 +62,10 @@ fun SessionSetupScreen(
     onRequestNotificationPermission: () -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val customDurationFocusRequester = remember { FocusRequester() }
+    val customDurationBringIntoViewRequester = remember { BringIntoViewRequester() }
+    val scrollState = rememberScrollState()
+    var shouldFocusCustomDuration by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(viewModel) {
         viewModel.navigation.collect { navigation ->
@@ -71,7 +83,7 @@ fun SessionSetupScreen(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(scrollState)
                     .deepWorkScreenContentPadding(),
         ) {
             val isProtectionReady =
@@ -127,7 +139,12 @@ fun SessionSetupScreen(
                 SessionDurationSelection.entries.forEach { selection ->
                     val isSelected = uiState.durationSelection == selection
                     OutlinedButton(
-                        onClick = { viewModel.selectDuration(selection) },
+                        onClick = {
+                            if (selection == SessionDurationSelection.CUSTOM) {
+                                shouldFocusCustomDuration = true
+                            }
+                            viewModel.selectDuration(selection)
+                        },
                         modifier = Modifier.weight(1f),
                         shape = MaterialTheme.shapes.small,
                         border = BorderStroke(1.dp, if (isSelected) White else Graphite),
@@ -152,7 +169,11 @@ fun SessionSetupScreen(
                 OutlinedTextField(
                     value = uiState.customDurationMinutes,
                     onValueChange = viewModel::updateCustomDuration,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .bringIntoViewRequester(customDurationBringIntoViewRequester)
+                            .focusRequester(customDurationFocusRequester),
                     label = { Text("CUSTOM MINUTES") },
                     keyboardOptions =
                         androidx.compose.foundation.text.KeyboardOptions(
@@ -166,6 +187,13 @@ fun SessionSetupScreen(
                             focusedLabelColor = White,
                         ),
                 )
+                LaunchedEffect(shouldFocusCustomDuration) {
+                    if (shouldFocusCustomDuration) {
+                        customDurationBringIntoViewRequester.bringIntoView()
+                        customDurationFocusRequester.requestFocus()
+                        shouldFocusCustomDuration = false
+                    }
+                }
             }
             Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))
             Row(

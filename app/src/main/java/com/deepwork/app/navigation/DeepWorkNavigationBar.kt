@@ -31,6 +31,7 @@ import com.deepwork.app.core.ui.theme.Graphite
 import com.deepwork.app.core.ui.theme.MutedGray
 import com.deepwork.app.core.ui.theme.White
 import com.deepwork.app.feature.focus.FocusRoutes
+import com.deepwork.app.feature.reflection.ReflectionRoutes
 
 @Composable
 fun DeepWorkNavigationBar(navController: NavHostController) {
@@ -60,6 +61,7 @@ fun DeepWorkNavigationBar(navController: NavHostController) {
                                         FocusRoutes.SETUP,
                                         FocusRoutes.ACTIVE_SESSION,
                                         FocusRoutes.ACCESSIBILITY_CONSENT,
+                                        ReflectionRoutes.REFLECTION,
                                     )
 
                             else ->

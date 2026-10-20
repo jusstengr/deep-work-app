@@ -16,7 +16,11 @@ object AppDatabaseModule {
     @Singleton
     fun provideAppDatabase(
         @ApplicationContext context: Context,
-    ): AppDatabase = Room.databaseBuilder(context, AppDatabase::class.java, "deep_work.db").build()
+    ): AppDatabase =
+        Room
+            .databaseBuilder(context, AppDatabase::class.java, "deep_work.db")
+            .addMigrations(AppDatabaseMigrations.migration1To2)
+            .build()
 
     @Provides
     fun provideSessionDao(database: AppDatabase): SessionDao = database.sessionDao()

@@ -25,6 +25,9 @@ class SessionRepositoryImpl
         override fun observeLiveSession(): Flow<Session?> =
             sessionDao.observeLiveSession().map { session -> session?.toDomain() }
 
+        override suspend fun getPendingReflectionPrompt(): Session? =
+            sessionDao.getPendingReflectionPrompt()?.toDomain()
+
         override fun observeSessionsWithPriorInterruptionFilter(): Flow<List<Session>> =
             sessionDao.observeWithPriorInterruptionFilter().map { sessions ->
                 sessions.map { session -> session.toDomain() }

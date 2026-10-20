@@ -27,6 +27,7 @@ fun SessionEntity.toDomain(): Session =
         integrityState = integrityState,
         protectedDurationMs = protectedDurationMs,
         clockAnomaly = clockAnomaly,
+        reflectionSkipCount = reflectionSkipCount,
     )
 
 fun Session.toEntity(): SessionEntity =
@@ -53,4 +54,5 @@ fun Session.toEntity(): SessionEntity =
         integrityState = integrityState,
         protectedDurationMs = protectedDurationMs,
         clockAnomaly = clockAnomaly,
+        reflectionSkipCount = reflectionSkipCount,
     )

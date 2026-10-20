@@ -7,6 +7,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavHostController
@@ -24,6 +25,8 @@ import com.deepwork.app.feature.focus.SessionSetupViewModel
 import com.deepwork.app.feature.onboarding.ui.AccessibilityConsentRoute
 import com.deepwork.app.feature.onboarding.ui.AccessibilityConsentViewModel
 import com.deepwork.app.feature.quitfriction.QuitFrictionRoute
+import com.deepwork.app.feature.reflection.ReflectionRoute
+import com.deepwork.app.feature.reflection.ReflectionRoutes
 
 @Composable
 fun DeepWorkNavGraph(
@@ -31,6 +34,8 @@ fun DeepWorkNavGraph(
     contentPadding: PaddingValues,
     onOpenAccessibilitySettings: () -> Unit,
     onOpenDndPolicyAccess: () -> Unit,
+    reflectionSessionId: String? = null,
+    onReflectionNavigationHandled: () -> Unit = {},
 ) {
     val notificationPermissionLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
@@ -71,9 +76,7 @@ fun DeepWorkNavGraph(
         composable(route = FocusRoutes.ACTIVE_SESSION) {
             ActiveSessionScreen(
                 viewModel = hiltViewModel<ActiveSessionViewModel>(),
-                onSessionFinished = {
-                    navController.navigateToFocusHome()
-                },
+                onSessionFinished = navController::navigateToReflection,
                 onQuitSession = { sessionId ->
                     navController.navigate(FocusRoutes.quitFriction(sessionId))
                 },
@@ -95,9 +98,25 @@ fun DeepWorkNavGraph(
             QuitFrictionRoute(
                 sessionId = sessionId,
                 onReturnToSession = navController::popBackStack,
-                onSessionQuit = {
-                    navController.navigateToFocusHome()
-                },
+                onSessionQuit = navController::navigateToReflection,
+            )
+        }
+        composable(
+            route = ReflectionRoutes.REFLECTION,
+            arguments =
+                listOf(
+                    navArgument(ReflectionRoutes.SESSION_ID_ARGUMENT) {
+                        type = NavType.StringType
+                    },
+                ),
+        ) { backStackEntry ->
+            val sessionId =
+                requireNotNull(
+                    backStackEntry.arguments?.getString(ReflectionRoutes.SESSION_ID_ARGUMENT),
+                )
+            ReflectionRoute(
+                sessionId = sessionId,
+                onExitToFocus = navController::navigateToFocusHome,
             )
         }
         composable(route = FocusRoutes.ACCESSIBILITY_CONSENT) {
@@ -115,6 +134,13 @@ fun DeepWorkNavGraph(
                 }
             }
     }
+
+    LaunchedEffect(reflectionSessionId) {
+        reflectionSessionId?.let { sessionId ->
+            navController.navigateToReflection(sessionId)
+            onReflectionNavigationHandled()
+        }
+    }
 }
 
 private fun NavHostController.navigateToActiveSession() {
@@ -126,11 +152,18 @@ private fun NavHostController.navigateToActiveSession() {
     }
 }
 
-private fun NavHostController.navigateToFocusHome() {
-    navigate(DeepWorkTab.Focus.route) {
+private fun NavHostController.navigateToReflection(sessionId: String) {
+    navigate(ReflectionRoutes.reflection(sessionId)) {
         launchSingleTop = true
         popUpTo(FocusRoutes.ACTIVE_SESSION) {
             inclusive = true
         }
+    }
+}
+
+private fun NavHostController.navigateToFocusHome() {
+    popBackStack()
+    navigate(DeepWorkTab.Focus.route) {
+        launchSingleTop = true
     }
 }

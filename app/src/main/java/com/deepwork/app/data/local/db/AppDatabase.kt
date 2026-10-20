@@ -13,7 +13,7 @@ import androidx.room.TypeConverters
         BlockAttemptEntity::class,
         DiagnosticEventEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
 )
 @TypeConverters(RoomTypeConverters::class)

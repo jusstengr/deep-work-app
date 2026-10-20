@@ -33,6 +33,7 @@ class ReflectOnSessionUseCaseTest {
             assertEquals(GoalOutcome.ACCOMPLISHED, reflectedSession.goalOutcome)
             assertEquals(DistractionBucket.ONE, reflectedSession.distractionBucket)
             assertEquals(listOf("Messages", "Phone"), reflectedSession.distractionCategories)
+            assertEquals(0, reflectedSession.reflectionSkipCount)
         }
 
     @Test
