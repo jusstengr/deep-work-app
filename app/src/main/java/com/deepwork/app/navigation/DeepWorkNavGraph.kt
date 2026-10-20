@@ -44,18 +44,14 @@ fun DeepWorkNavGraph(
             FocusHomeScreen(
                 viewModel = hiltViewModel<FocusHomeViewModel>(),
                 onStartDeepWork = { navController.navigate(FocusRoutes.SETUP) },
-                onOpenActiveSession = { navController.navigate(FocusRoutes.ACTIVE_SESSION) },
+                onOpenActiveSession = navController::navigateToActiveSession,
             )
         }
         composable(route = FocusRoutes.SETUP) {
             val viewModel = hiltViewModel<SessionSetupViewModel>()
             SessionSetupScreen(
                 viewModel = viewModel,
-                onOpenActiveSession = {
-                    navController.navigate(FocusRoutes.ACTIVE_SESSION) {
-                        launchSingleTop = true
-                    }
-                },
+                onOpenActiveSession = navController::navigateToActiveSession,
                 onOpenAppBlockingRepair = {
                     viewModel.dismissUnavailableProtection()
                     navController.navigate(FocusRoutes.ACCESSIBILITY_CONSENT)
@@ -76,7 +72,7 @@ fun DeepWorkNavGraph(
             ActiveSessionScreen(
                 viewModel = hiltViewModel<ActiveSessionViewModel>(),
                 onSessionFinished = {
-                    navController.popBackStack(DeepWorkTab.Focus.route, inclusive = false)
+                    navController.navigateToFocusHome()
                 },
                 onQuitSession = { sessionId ->
                     navController.navigate(FocusRoutes.quitFriction(sessionId))
@@ -100,7 +96,7 @@ fun DeepWorkNavGraph(
                 sessionId = sessionId,
                 onReturnToSession = navController::popBackStack,
                 onSessionQuit = {
-                    navController.popBackStack(DeepWorkTab.Focus.route, inclusive = false)
+                    navController.navigateToFocusHome()
                 },
             )
         }
@@ -118,5 +114,23 @@ fun DeepWorkNavGraph(
                     EmptyTabDestination()
                 }
             }
+    }
+}
+
+private fun NavHostController.navigateToActiveSession() {
+    navigate(FocusRoutes.ACTIVE_SESSION) {
+        launchSingleTop = true
+        popUpTo(DeepWorkTab.Focus.route) {
+            inclusive = true
+        }
+    }
+}
+
+private fun NavHostController.navigateToFocusHome() {
+    navigate(DeepWorkTab.Focus.route) {
+        launchSingleTop = true
+        popUpTo(FocusRoutes.ACTIVE_SESSION) {
+            inclusive = true
+        }
     }
 }
