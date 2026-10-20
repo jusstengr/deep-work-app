@@ -10,8 +10,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
 import com.deepwork.app.feature.focus.ActiveSessionScreen
 import com.deepwork.app.feature.focus.ActiveSessionViewModel
 import com.deepwork.app.feature.focus.FocusHomeScreen
@@ -21,6 +23,7 @@ import com.deepwork.app.feature.focus.SessionSetupScreen
 import com.deepwork.app.feature.focus.SessionSetupViewModel
 import com.deepwork.app.feature.onboarding.ui.AccessibilityConsentRoute
 import com.deepwork.app.feature.onboarding.ui.AccessibilityConsentViewModel
+import com.deepwork.app.feature.quitfriction.QuitFrictionRoute
 
 @Composable
 fun DeepWorkNavGraph(
@@ -73,6 +76,30 @@ fun DeepWorkNavGraph(
             ActiveSessionScreen(
                 viewModel = hiltViewModel<ActiveSessionViewModel>(),
                 onSessionFinished = {
+                    navController.popBackStack(DeepWorkTab.Focus.route, inclusive = false)
+                },
+                onQuitSession = { sessionId ->
+                    navController.navigate(FocusRoutes.quitFriction(sessionId))
+                },
+            )
+        }
+        composable(
+            route = FocusRoutes.QUIT_FRICTION,
+            arguments =
+                listOf(
+                    navArgument(FocusRoutes.QUIT_FRICTION_SESSION_ID_ARGUMENT) {
+                        type = NavType.StringType
+                    },
+                ),
+        ) { backStackEntry ->
+            val sessionId =
+                requireNotNull(
+                    backStackEntry.arguments?.getString(FocusRoutes.QUIT_FRICTION_SESSION_ID_ARGUMENT),
+                )
+            QuitFrictionRoute(
+                sessionId = sessionId,
+                onReturnToSession = navController::popBackStack,
+                onSessionQuit = {
                     navController.popBackStack(DeepWorkTab.Focus.route, inclusive = false)
                 },
             )

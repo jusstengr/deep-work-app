@@ -20,6 +20,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.deepwork.app.core.ui.components.DeepWorkScreenHeader
+import com.deepwork.app.core.ui.components.deepWorkScreenContentPadding
 import com.deepwork.app.core.ui.theme.DeepWorkSpacing
 import com.deepwork.app.core.ui.theme.NearBlack
 import com.deepwork.app.domain.model.OemGuidance
@@ -40,13 +42,9 @@ fun OemGuidanceScreen(
                     .fillMaxSize()
                     .statusBarsPadding()
                     .navigationBarsPadding()
-                    .padding(horizontal = DeepWorkSpacing.Large, vertical = DeepWorkSpacing.XLarge),
+                    .deepWorkScreenContentPadding(),
         ) {
-            Text(
-                text = "DEVICE GUIDANCE",
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelMedium,
-            )
+            DeepWorkScreenHeader(featureName = "DEVICE GUIDANCE")
             Spacer(modifier = Modifier.height(80.dp))
             Text(
                 text = "Help Deep Work\nstay available.",

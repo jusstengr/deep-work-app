@@ -4,6 +4,7 @@ import com.deepwork.app.domain.protection.IntegrityCalculator
 import com.deepwork.app.domain.repository.BootIdProvider
 import com.deepwork.app.domain.repository.ProtectionServiceController
 import com.deepwork.app.domain.session.SessionRecovery
+import com.deepwork.app.domain.session.SessionStateMachine
 import com.deepwork.app.platform.boot.AndroidBootIdProvider
 import dagger.Binds
 import dagger.Module
@@ -33,5 +34,8 @@ abstract class ProtectionServiceModule {
 
         @Provides
         fun provideSessionRecovery(): SessionRecovery = SessionRecovery()
+
+        @Provides
+        fun provideSessionStateMachine(): SessionStateMachine = SessionStateMachine()
     }
 }

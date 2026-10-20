@@ -5,9 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -18,6 +16,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import com.deepwork.app.core.ui.components.DeepWorkScreenHeader
+import com.deepwork.app.core.ui.components.deepWorkScreenContentPadding
 import com.deepwork.app.core.ui.theme.DeepWorkSpacing
 import com.deepwork.app.core.ui.theme.NearBlack
 
@@ -43,16 +43,10 @@ fun FocusHomeScreen(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .statusBarsPadding()
-                    .navigationBarsPadding()
-                    .padding(horizontal = DeepWorkSpacing.Large, vertical = DeepWorkSpacing.XLarge),
+                    .deepWorkScreenContentPadding(),
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            Text(
-                text = "DEEP WORK",
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelMedium,
-            )
+            DeepWorkScreenHeader(featureName = "DEEP WORK")
             Column {
                 Text(
                     text = "Make room for\nmeaningful work.",

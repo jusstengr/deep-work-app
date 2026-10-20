@@ -22,6 +22,10 @@
             android:name=".feature.onboarding.debug.M6OemGuidanceVerificationActivity"
             android:exported="true"
             android:label="Deep Work device guidance" />
+        <activity
+            android:name=".feature.quitfriction.debug.M9QuitFrictionVerificationActivity"
+            android:exported="true"
+            android:label="Deep Work Quit Friction validation" />
     </application>
 
 </manifest>

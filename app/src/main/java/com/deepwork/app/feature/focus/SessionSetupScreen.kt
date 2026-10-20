@@ -1,7 +1,6 @@
 package com.deepwork.app.feature.focus
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -13,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -32,10 +30,12 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.deepwork.app.core.ui.components.DeepWorkScreenHeader
+import com.deepwork.app.core.ui.components.ProtectionIndicatorTone
+import com.deepwork.app.core.ui.components.deepWorkScreenContentPadding
 import com.deepwork.app.core.ui.theme.Black
 import com.deepwork.app.core.ui.theme.DeepWorkSpacing
 import com.deepwork.app.core.ui.theme.Graphite
@@ -72,51 +72,20 @@ fun SessionSetupScreen(
                 Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = DeepWorkSpacing.Large)
-                    .padding(top = DeepWorkSpacing.Medium, bottom = DeepWorkSpacing.XSmall),
+                    .deepWorkScreenContentPadding(),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = "DEEP WORK",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.labelMedium,
-                )
-                val isProtectionReady =
-                    uiState.appBlockingHealth?.health == ProtectionHealth.ACTIVE
-                val protectionStatus =
+            val isProtectionReady =
+                uiState.appBlockingHealth?.health == ProtectionHealth.ACTIVE
+            DeepWorkScreenHeader(
+                featureName = "DEEP WORK",
+                protectionStatus = if (isProtectionReady) "PROTECTION READY" else "CHECK PROTECTION",
+                protectionTone =
                     if (isProtectionReady) {
-                        "PROTECTION READY"
+                        ProtectionIndicatorTone.PROTECTED
                     } else {
-                        "CHECK PROTECTION"
-                    }
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(DeepWorkSpacing.Small),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Spacer(
-                        modifier =
-                            Modifier
-                                .size(6.dp)
-                                .clip(CircleShape)
-                                .background(
-                                    if (isProtectionReady) {
-                                        White
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    },
-                                ),
-                    )
-                    Text(
-                        text = protectionStatus,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.labelMedium,
-                    )
-                }
-            }
+                        ProtectionIndicatorTone.UNPROTECTED
+                    },
+            )
             Spacer(modifier = Modifier.height(DeepWorkSpacing.XLarge))
             Text(
                 text = "What deserves your attention?",

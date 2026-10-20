@@ -54,6 +54,7 @@ class ActiveSessionViewModel
                     ActiveSessionUiState(
                         isLoading = false,
                         hasLiveSession = true,
+                        sessionId = session.id,
                         goal = session.goal,
                         remainingTime = SessionTimeFormatter.formatRemaining(remainingDurationMs),
                         plannedDurationLabel = "${session.plannedDurationMs / MILLIS_PER_MINUTE} min",

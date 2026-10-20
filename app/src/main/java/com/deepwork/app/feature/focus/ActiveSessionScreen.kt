@@ -6,9 +6,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -19,6 +16,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.deepwork.app.core.ui.components.DeepWorkScreenHeader
+import com.deepwork.app.core.ui.components.deepWorkScreenContentPadding
 import com.deepwork.app.core.ui.theme.DeepWorkSpacing
 import com.deepwork.app.core.ui.theme.NearBlack
 
@@ -26,6 +25,7 @@ import com.deepwork.app.core.ui.theme.NearBlack
 fun ActiveSessionScreen(
     viewModel: ActiveSessionViewModel,
     onSessionFinished: () -> Unit,
+    onQuitSession: (String) -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
@@ -43,32 +43,17 @@ fun ActiveSessionScreen(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .statusBarsPadding()
-                    .navigationBarsPadding()
-                    .padding(horizontal = DeepWorkSpacing.Large, vertical = DeepWorkSpacing.XLarge),
+                    .deepWorkScreenContentPadding(),
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            Text(
-                text = "NOW COMMITTED",
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelMedium,
+            DeepWorkScreenHeader(
+                featureName = "DEEP WORK",
+                protectionStatus = uiState.protectionStatus?.label,
+                protectionTone = uiState.protectionStatus?.indicatorTone,
             )
             Column {
-                uiState.protectionStatus?.let { protectionStatus ->
-                    Text(
-                        text = protectionStatus.label,
-                        color =
-                            if (protectionStatus.isActive) {
-                                MaterialTheme.colorScheme.onSurface
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
-                        style = MaterialTheme.typography.labelMedium,
-                    )
-                    Spacer(modifier = Modifier.height(DeepWorkSpacing.XXLarge))
-                }
                 Text(
-                    text = "INTENT",
+                    text = "GOAL",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.labelMedium,
                 )
@@ -88,10 +73,10 @@ fun ActiveSessionScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.labelMedium,
                 )
-                uiState.protectionStatus?.let { protectionStatus ->
+                uiState.protectionStatus?.detail?.let { detail ->
                     Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))
                     Text(
-                        text = protectionStatus.detail,
+                        text = detail,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodyLarge,
                     )
@@ -99,8 +84,8 @@ fun ActiveSessionScreen(
             }
             Column {
                 OutlinedButton(
-                    onClick = {},
-                    enabled = false,
+                    onClick = { uiState.sessionId?.let(onQuitSession) },
+                    enabled = uiState.sessionId != null,
                     modifier = Modifier.fillMaxWidth().height(56.dp),
                     shape = MaterialTheme.shapes.small,
                 ) {
