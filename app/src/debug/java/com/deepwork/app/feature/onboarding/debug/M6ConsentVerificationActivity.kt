@@ -39,8 +39,6 @@ class M6ConsentVerificationActivity : ComponentActivity() {
                 AccessibilityConsentScreen(
                     uiState = uiState,
                     onContinueToSettings = viewModel::continueToAccessibilitySettings,
-                    onDecline = viewModel::declineAccessibilityConsent,
-                    onReviewDisclosure = viewModel::reviewDisclosure,
                     onDone = ::finish,
                 )
             }

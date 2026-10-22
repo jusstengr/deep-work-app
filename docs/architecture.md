@@ -178,6 +178,9 @@ ACTIVE ──endsAt reached──▶ EXPIRED      (no other exit; no early cance
 ```
 
 - Never creates a `SessionEntity`; never appears in Focus History.
+- At most one Quick Block is live at a time. A Quick Block may overlap with a
+  Deep Work session, but a second Quick Block is rejected until the current one
+  expires.
 - Expiry is evaluated against the clock at enforcement time, so blocking stops correctly even if no service is alive to "finish" the block. A finalize step runs at next opportunity (service tick or app launch).
 - Force-stop ends protection (Android behavior). No UI makes this discoverable.
 
@@ -381,7 +384,7 @@ production implementations. Fakes implement the same interfaces for tests.
 
 ```kotlin
 data class EnforcementSnapshot(
-    val blockedPackages: Set<String>,             // union of live session + live quick blocks
+    val blockedPackages: Set<String>,             // union of live session + live quick block
     val ownersByPackage: Map<String, ProtectionOwner>,
     val endsAtElapsedMs: Long                     // max end among owners; per-owner checked too
 )

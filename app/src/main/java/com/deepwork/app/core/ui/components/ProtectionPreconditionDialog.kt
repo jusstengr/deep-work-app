@@ -1,4 +1,4 @@
-package com.deepwork.app.feature.focus
+package com.deepwork.app.core.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -23,6 +23,7 @@ fun ProtectionPreconditionDialog(
     onOpenAppBlockingRepair: () -> Unit,
     onOpenDndAccess: () -> Unit,
     onRequestNotificationPermission: () -> Unit,
+    dismissLabel: String = "ADJUST SESSION",
 ) {
     val needsAppBlockingRepair =
         preconditions.any { precondition ->
@@ -96,7 +97,7 @@ fun ProtectionPreconditionDialog(
                     onClick = onDismiss,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text("ADJUST SESSION", style = MaterialTheme.typography.labelMedium)
+                    Text(dismissLabel, style = MaterialTheme.typography.labelMedium)
                 }
             }
         },
@@ -160,7 +161,9 @@ private val HealthReason.message: String
         when (this) {
             HealthReason.CONSENT_MISSING -> "App blocking needs your approval before this session starts."
             HealthReason.ACCESSIBILITY_DISABLED -> "App blocking is turned off in Android settings."
-            HealthReason.ACCESSIBILITY_NOT_CONNECTED -> "Deep Work is still checking the app-blocking connection."
+            HealthReason.ACCESSIBILITY_NOT_CONNECTED ->
+                "Deep Work is still checking the app-blocking connection."
+
             HealthReason.ADVANCED_PROTECTION_ENABLED ->
                 "Android Advanced Protection is preventing Deep Work from confirming app blocking."
 

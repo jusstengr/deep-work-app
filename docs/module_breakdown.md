@@ -267,6 +267,7 @@ M14 Cross-cutting QA: edge cases, real-device regression, Play submission prep
 - `feature/block/QuickBlockViewModel` + screen: saved apps as preselected toggle chips, duration control (30 min / 1 hour / 2 hours / custom, **capped at 24h — PRD 9.3, D-8 locked**), plain-language line above the control (mirroring the client's reference: *"Blocked apps stay blocked until the time ends."*), and a **slide-to-block** `core/ui` component (full-width drag gesture, springs back if released early — deliberately hard to trigger by accident).
 - `StartQuickBlockUseCase` wiring: persist `QuickBlockEntity` first (Rule 7) → `BlockingController` only, no notification controller (client-confirmed, tech doc 8.2/8.3) → foreground service → health rows.
 - **No early-cancellation UI anywhere, and no reachable path that looks like one** (client decision, PRD 9.3). Force-stop caveat is documented, not designed around.
+- Only one Quick Block may be live at a time. Its slide control remains locked at the completed position until natural expiry, then returns to its ready position. A Deep Work session may still overlap with a Quick Block.
 - D-10 (locked): a Deep Work session and a Quick Block can run at once; each ends on its own terms independently.
 
 **Done when:** starting a Quick Block via slide-to-block reliably blocks the chosen apps until natural expiry, no exit UI exists in any screen state, and running it alongside an active Deep Work session behaves per D-10 (each ends independently; Deep Work's interruption screen takes priority for apps held by both).

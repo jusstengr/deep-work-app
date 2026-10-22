@@ -49,14 +49,6 @@ class AccessibilityConsentViewModel
             }
         }
 
-        fun declineAccessibilityConsent() {
-            state.value = AccessibilityConsentUiState(stage = AccessibilityConsentStage.DECLINED)
-        }
-
-        fun reviewDisclosure() {
-            state.value = AccessibilityConsentUiState(stage = AccessibilityConsentStage.DISCLOSURE)
-        }
-
         fun onReturnedFromAccessibilitySettings() {
             viewModelScope.launch {
                 verifyAccessibilityConnection()

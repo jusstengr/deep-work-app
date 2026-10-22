@@ -15,6 +15,11 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.deepwork.app.feature.block.BlockRoutes
+import com.deepwork.app.feature.block.BlocklistScreen
+import com.deepwork.app.feature.block.BlocklistViewModel
+import com.deepwork.app.feature.block.QuickBlockScreen
+import com.deepwork.app.feature.block.QuickBlockViewModel
 import com.deepwork.app.feature.focus.ActiveSessionScreen
 import com.deepwork.app.feature.focus.ActiveSessionViewModel
 import com.deepwork.app.feature.focus.FocusHomeScreen
@@ -36,6 +41,8 @@ fun DeepWorkNavGraph(
     onOpenDndPolicyAccess: () -> Unit,
     reflectionSessionId: String? = null,
     onReflectionNavigationHandled: () -> Unit = {},
+    activeSessionId: String? = null,
+    onActiveSessionNavigationHandled: () -> Unit = {},
 ) {
     val notificationPermissionLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
@@ -57,6 +64,7 @@ fun DeepWorkNavGraph(
             SessionSetupScreen(
                 viewModel = viewModel,
                 onOpenActiveSession = navController::navigateToActiveSession,
+                onManageBlockedApps = { navController.navigate(BlockRoutes.MANAGE_APPS) },
                 onOpenAppBlockingRepair = {
                     viewModel.dismissUnavailableProtection()
                     navController.navigate(FocusRoutes.ACCESSIBILITY_CONSENT)
@@ -73,9 +81,21 @@ fun DeepWorkNavGraph(
                 },
             )
         }
-        composable(route = FocusRoutes.ACTIVE_SESSION) {
+        composable(
+            route = FocusRoutes.ACTIVE_SESSION,
+            arguments =
+                listOf(
+                    navArgument(FocusRoutes.ACTIVE_SESSION_ID_ARGUMENT) {
+                        type = NavType.StringType
+                        nullable = true
+                        defaultValue = null
+                    },
+                ),
+        ) { backStackEntry ->
             ActiveSessionScreen(
                 viewModel = hiltViewModel<ActiveSessionViewModel>(),
+                fallbackSessionId =
+                    backStackEntry.arguments?.getString(FocusRoutes.ACTIVE_SESSION_ID_ARGUMENT),
                 onSessionFinished = navController::navigateToReflection,
                 onQuitSession = { sessionId ->
                     navController.navigate(FocusRoutes.quitFriction(sessionId))
@@ -126,8 +146,21 @@ fun DeepWorkNavGraph(
                 onDone = navController::popBackStack,
             )
         }
+        composable(route = DeepWorkTab.Block.route) {
+            QuickBlockScreen(
+                viewModel = hiltViewModel<QuickBlockViewModel>(),
+                onManageApps = { navController.navigate(BlockRoutes.MANAGE_APPS) },
+                onOpenAppBlockingRepair = { navController.navigate(FocusRoutes.ACCESSIBILITY_CONSENT) },
+            )
+        }
+        composable(route = BlockRoutes.MANAGE_APPS) {
+            BlocklistScreen(
+                viewModel = hiltViewModel<BlocklistViewModel>(),
+                onDone = navController::popBackStack,
+            )
+        }
         DeepWorkTab.entries
-            .filterNot { tab -> tab == DeepWorkTab.Focus }
+            .filterNot { tab -> tab == DeepWorkTab.Focus || tab == DeepWorkTab.Block }
             .forEach { tab ->
                 composable(route = tab.route) {
                     EmptyTabDestination()
@@ -141,10 +174,17 @@ fun DeepWorkNavGraph(
             onReflectionNavigationHandled()
         }
     }
+
+    LaunchedEffect(activeSessionId) {
+        activeSessionId?.let { sessionId ->
+            navController.navigateToActiveSession(sessionId)
+            onActiveSessionNavigationHandled()
+        }
+    }
 }
 
-private fun NavHostController.navigateToActiveSession() {
-    navigate(FocusRoutes.ACTIVE_SESSION) {
+private fun NavHostController.navigateToActiveSession(sessionId: String? = null) {
+    navigate(FocusRoutes.activeSession(sessionId)) {
         launchSingleTop = true
         popUpTo(DeepWorkTab.Focus.route) {
             inclusive = true

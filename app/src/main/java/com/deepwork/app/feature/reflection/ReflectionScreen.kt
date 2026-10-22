@@ -17,6 +17,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -243,6 +244,13 @@ fun ReflectionScreen(
                                             }
                                             onDistractionCategoryToggled(category)
                                         },
+                                        colors =
+                                            FilterChipDefaults.filterChipColors(
+                                                containerColor = Black,
+                                                labelColor = White,
+                                                selectedContainerColor = White,
+                                                selectedLabelColor = Black,
+                                            ),
                                         label = {
                                             Text(
                                                 text = category,

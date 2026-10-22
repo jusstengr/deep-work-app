@@ -2,8 +2,10 @@ package com.deepwork.app.feature.focus
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.deepwork.app.domain.model.InstalledApp
 import com.deepwork.app.domain.repository.BlocklistRepository
 import com.deepwork.app.domain.repository.BootIdProvider
+import com.deepwork.app.domain.repository.InstalledAppRepository
 import com.deepwork.app.domain.repository.PermissionStateObserver
 import com.deepwork.app.domain.repository.SettingsRepository
 import com.deepwork.app.domain.usecase.StartSessionCommand
@@ -27,12 +29,14 @@ class SessionSetupViewModel
     constructor(
         private val blocklistRepository: BlocklistRepository,
         private val bootIdProvider: BootIdProvider,
+        private val installedAppRepository: InstalledAppRepository,
         private val permissionStateObserver: PermissionStateObserver,
         private val settingsRepository: SettingsRepository,
         private val startSessionUseCase: StartSessionUseCase,
     ) : ViewModel() {
         private val state = MutableStateFlow(SessionSetupUiState())
         private val navigationEvents = MutableSharedFlow<SessionSetupNavigation>(extraBufferCapacity = 1)
+        private var installedAppsByPackage: Map<String, InstalledApp> = emptyMap()
 
         val uiState: StateFlow<SessionSetupUiState> = state.asStateFlow()
         val navigation: SharedFlow<SessionSetupNavigation> = navigationEvents.asSharedFlow()
@@ -49,6 +53,7 @@ class SessionSetupViewModel
                     state.update { current -> current.copy(appBlockingHealth = health) }
                 }
             }
+            loadInstalledApps()
             refreshPlatformState()
         }
 
@@ -183,7 +188,8 @@ class SessionSetupViewModel
             state.update { current ->
                 val availablePackages = savedBlockApps.mapTo(linkedSetOf()) { it.packageName }
                 current.copy(
-                    savedBlockApps = savedBlockApps,
+                    savedBlockApps = availablePackages.mapNotNull(installedAppsByPackage::get),
+                    savedBlockPackageNames = availablePackages,
                     selectedBlockedPackages =
                         if (current.hasLoadedSavedApps) {
                             current.selectedBlockedPackages.intersect(availablePackages)
@@ -192,6 +198,24 @@ class SessionSetupViewModel
                         },
                     hasLoadedSavedApps = true,
                 )
+            }
+        }
+
+        private fun loadInstalledApps() {
+            viewModelScope.launch {
+                try {
+                    val installedApps = installedAppRepository.getInstalledApps()
+                    installedAppsByPackage = installedApps.associateBy(InstalledApp::packageName)
+                    state.update { current ->
+                        val availablePackages = current.savedBlockPackageNames.intersect(installedAppsByPackage.keys)
+                        current.copy(
+                            savedBlockApps = availablePackages.mapNotNull(installedAppsByPackage::get),
+                            selectedBlockedPackages = current.selectedBlockedPackages.intersect(availablePackages),
+                        )
+                    }
+                } catch (_: Exception) {
+                    state.update { current -> current.copy(startError = "Apps could not be loaded.") }
+                }
             }
         }
 

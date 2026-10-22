@@ -10,21 +10,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -41,8 +36,13 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.deepwork.app.core.ui.components.CompactToggle
 import com.deepwork.app.core.ui.components.DeepWorkScreenHeader
+import com.deepwork.app.core.ui.components.ManageAppsButton
 import com.deepwork.app.core.ui.components.ProtectionIndicatorTone
+import com.deepwork.app.core.ui.components.ProtectionPreconditionDialog
+import com.deepwork.app.core.ui.components.SelectableAppList
+import com.deepwork.app.core.ui.components.SlideToConfirm
 import com.deepwork.app.core.ui.components.deepWorkScreenContentPadding
 import com.deepwork.app.core.ui.theme.Black
 import com.deepwork.app.core.ui.theme.DeepWorkSpacing
@@ -57,6 +57,7 @@ import kotlinx.coroutines.flow.collect
 fun SessionSetupScreen(
     viewModel: SessionSetupViewModel,
     onOpenActiveSession: () -> Unit,
+    onManageBlockedApps: () -> Unit,
     onOpenAppBlockingRepair: () -> Unit,
     onOpenDndAccess: () -> Unit,
     onRequestNotificationPermission: () -> Unit,
@@ -220,7 +221,7 @@ fun SessionSetupScreen(
                     )
                     Spacer(modifier = Modifier.height(DeepWorkSpacing.Small))
                     OutlinedButton(
-                        onClick = {},
+                        onClick = onManageBlockedApps,
                         modifier = Modifier.height(48.dp),
                         shape = MaterialTheme.shapes.small,
                         border = BorderStroke(1.dp, MutedGray),
@@ -236,66 +237,39 @@ fun SessionSetupScreen(
                     }
                 }
             } else {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    color = Black,
-                    shape = MaterialTheme.shapes.small,
-                    border = BorderStroke(1.dp, Graphite),
-                ) {
-                    Column {
-                        uiState.savedBlockApps.forEachIndexed { index, app ->
-                            Row(
-                                modifier =
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = DeepWorkSpacing.Medium, vertical = DeepWorkSpacing.Small),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Text(
-                                    text = app.packageName,
-                                    modifier = Modifier.weight(1f),
-                                    style = MaterialTheme.typography.bodyLarge,
-                                )
-                                Switch(
-                                    checked = app.packageName in uiState.selectedBlockedPackages,
-                                    onCheckedChange = { viewModel.toggleBlockedPackage(app.packageName) },
-                                    colors =
-                                        SwitchDefaults.colors(
-                                            checkedThumbColor = Black,
-                                            checkedTrackColor = White,
-                                        ),
-                                )
-                            }
-                            if (index < uiState.savedBlockApps.lastIndex) {
-                                HorizontalDivider(color = Graphite)
-                            }
-                        }
-                    }
-                }
+                SelectableAppList(
+                    apps = uiState.savedBlockApps,
+                    selectedPackageNames = uiState.selectedBlockedPackages,
+                    onToggleApp = viewModel::toggleBlockedPackage,
+                )
+                Spacer(modifier = Modifier.height(DeepWorkSpacing.Small))
+                ManageAppsButton(onClick = onManageBlockedApps)
             }
             Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))
-            Row(
+            Surface(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+                color = Black,
+                shape = MaterialTheme.shapes.small,
+                border = BorderStroke(1.dp, Graphite),
             ) {
-                Text(
-                    text = "DO NOT DISTURB",
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-                Switch(
-                    checked = uiState.notificationProtectionEnabled,
-                    onCheckedChange = viewModel::setNotificationProtectionEnabled,
-                    colors =
-                        SwitchDefaults.colors(
-                            checkedThumbColor = Black,
-                            checkedTrackColor = White,
-                            uncheckedThumbColor = White,
-                            uncheckedTrackColor = Graphite,
-                            uncheckedBorderColor = MutedGray,
-                        ),
-                )
+                Row(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                            .padding(horizontal = DeepWorkSpacing.Medium),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = "Do Not Disturb",
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                    CompactToggle(
+                        checked = uiState.notificationProtectionEnabled,
+                        onCheckedChange = viewModel::setNotificationProtectionEnabled,
+                    )
+                }
             }
             Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))
             uiState.startError?.let { error ->
@@ -306,22 +280,11 @@ fun SessionSetupScreen(
                 )
                 Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
             }
-            Button(
-                onClick = viewModel::startSession,
+            SlideToConfirm(
+                label = if (uiState.isStarting) "STARTING SESSION" else "SLIDE TO START",
+                onConfirmed = viewModel::startSession,
                 enabled = !uiState.isStarting,
-                modifier = Modifier.fillMaxWidth().height(56.dp),
-                shape = MaterialTheme.shapes.small,
-                colors =
-                    ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                    ),
-            ) {
-                Text(
-                    text = if (uiState.isStarting) "STARTING" else "START SESSION",
-                    style = MaterialTheme.typography.labelMedium,
-                )
-            }
+            )
         }
     }
 

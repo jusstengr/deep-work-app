@@ -32,6 +32,7 @@ class InterruptionActivityLauncher
                 InterruptionActivity.createIntent(
                     context = source,
                     ownerType = owner.type,
+                    ownerId = owner.id,
                     quickBlockEndsAtLabel = quickBlockEndsAtLabel(owner, ownerWindow),
                     presentationId = presentationId,
                 )

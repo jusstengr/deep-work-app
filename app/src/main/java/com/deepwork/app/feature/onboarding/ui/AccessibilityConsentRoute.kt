@@ -61,8 +61,6 @@ fun AccessibilityConsentRoute(
     AccessibilityConsentScreen(
         uiState = uiState,
         onContinueToSettings = viewModel::continueToAccessibilitySettings,
-        onDecline = viewModel::declineAccessibilityConsent,
-        onReviewDisclosure = viewModel::reviewDisclosure,
         onDone = onDone,
     )
 }

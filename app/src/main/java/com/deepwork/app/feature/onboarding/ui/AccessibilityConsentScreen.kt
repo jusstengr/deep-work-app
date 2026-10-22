@@ -19,8 +19,6 @@ import com.deepwork.app.core.ui.theme.NearBlack
 fun AccessibilityConsentScreen(
     uiState: AccessibilityConsentUiState,
     onContinueToSettings: () -> Unit,
-    onDecline: () -> Unit,
-    onReviewDisclosure: () -> Unit,
     onDone: () -> Unit,
 ) {
     Surface(
@@ -36,27 +34,12 @@ fun AccessibilityConsentScreen(
             DeepWorkScreenHeader(featureName = "DEEP WORK")
             Spacer(modifier = Modifier.height(80.dp))
             when (uiState.stage) {
-                AccessibilityConsentStage.DISCLOSURE -> DisclosureContent()
                 AccessibilityConsentStage.VERIFYING -> VerifyingContent()
                 AccessibilityConsentStage.AVAILABLE -> AvailableContent()
                 AccessibilityConsentStage.UNAVAILABLE -> UnavailableContent(uiState.unavailableReason)
-                AccessibilityConsentStage.DECLINED -> DeclinedContent()
             }
             Spacer(modifier = Modifier.weight(1f))
             when (uiState.stage) {
-                AccessibilityConsentStage.DISCLOSURE -> {
-                    PrimaryActionButton(
-                        text = "CONTINUE TO SETTINGS",
-                        onClick = onContinueToSettings,
-                    )
-                    TextButton(
-                        onClick = onDecline,
-                        modifier = Modifier.align(Alignment.CenterHorizontally),
-                    ) {
-                        Text(text = "Not now")
-                    }
-                }
-
                 AccessibilityConsentStage.VERIFYING -> Unit
                 AccessibilityConsentStage.AVAILABLE ->
                     PrimaryActionButton(
@@ -70,23 +53,10 @@ fun AccessibilityConsentScreen(
                         onClick = onContinueToSettings,
                     )
                     TextButton(
-                        onClick = onReviewDisclosure,
-                        modifier = Modifier.align(Alignment.CenterHorizontally),
-                    ) {
-                        Text(text = "Review what Deep Work accesses")
-                    }
-                }
-
-                AccessibilityConsentStage.DECLINED -> {
-                    PrimaryActionButton(
-                        text = "REVIEW ACCESS",
-                        onClick = onReviewDisclosure,
-                    )
-                    TextButton(
                         onClick = onDone,
                         modifier = Modifier.align(Alignment.CenterHorizontally),
                     ) {
-                        Text(text = "Done")
+                        Text(text = "Not now")
                     }
                 }
             }

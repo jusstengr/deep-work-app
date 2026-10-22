@@ -1,0 +1,269 @@
+package com.deepwork.app.feature.block
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.deepwork.app.core.time.Clock
+import com.deepwork.app.domain.model.InstalledApp
+import com.deepwork.app.domain.model.QuickBlock
+import com.deepwork.app.domain.repository.BlocklistRepository
+import com.deepwork.app.domain.repository.BootIdProvider
+import com.deepwork.app.domain.repository.InstalledAppRepository
+import com.deepwork.app.domain.repository.PermissionStateObserver
+import com.deepwork.app.domain.repository.QuickBlockRepository
+import com.deepwork.app.domain.usecase.StartQuickBlockCommand
+import com.deepwork.app.domain.usecase.StartQuickBlockResult
+import com.deepwork.app.domain.usecase.StartQuickBlockUseCase
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class QuickBlockViewModel
+    @Inject
+    constructor(
+        private val blocklistRepository: BlocklistRepository,
+        private val bootIdProvider: BootIdProvider,
+        private val clock: Clock,
+        private val installedAppRepository: InstalledAppRepository,
+        private val permissionStateObserver: PermissionStateObserver,
+        private val quickBlockRepository: QuickBlockRepository,
+        private val startQuickBlockUseCase: StartQuickBlockUseCase,
+    ) : ViewModel() {
+        private val navigation = MutableSharedFlow<QuickBlockNavigation>()
+        private val state = MutableStateFlow(QuickBlockUiState())
+        private var installedAppsByPackage: Map<String, InstalledApp> = emptyMap()
+
+        val navigationEvents: SharedFlow<QuickBlockNavigation> = navigation.asSharedFlow()
+        val uiState: StateFlow<QuickBlockUiState> = state.asStateFlow()
+
+        init {
+            viewModelScope.launch {
+                blocklistRepository.observeSavedBlockApps().collect { savedApps ->
+                    state.update { current ->
+                        val savedPackageNames = savedApps.mapTo(linkedSetOf()) { it.packageName }
+                        val activeBlockedPackageNames =
+                            current.activeQuickBlocks
+                                .firstOrNull()
+                                ?.blockedApps
+                                ?.toSet()
+                        current.copy(
+                            savedApps = savedPackageNames.mapNotNull(installedAppsByPackage::get),
+                            savedPackageNames = savedPackageNames,
+                            selectedPackageNames =
+                                if (activeBlockedPackageNames != null) {
+                                    activeBlockedPackageNames.intersect(savedPackageNames)
+                                } else if (current.hasLoadedSavedApps) {
+                                    current.selectedPackageNames.intersect(savedPackageNames)
+                                } else {
+                                    savedPackageNames
+                                },
+                            hasLoadedSavedApps = true,
+                        )
+                    }
+                }
+            }
+            viewModelScope.launch {
+                quickBlockRepository.observeUnfinalizedQuickBlocks().collect { quickBlocks ->
+                    state.update { current ->
+                        current.withActiveQuickBlocks(quickBlocks)
+                    }
+                }
+            }
+            viewModelScope.launch {
+                while (isActive) {
+                    state.update { current -> current.withActiveQuickBlocks(current.activeQuickBlocks) }
+                    delay(TICK_INTERVAL_MS)
+                }
+            }
+            viewModelScope.launch {
+                permissionStateObserver.appBlockingHealth.collect { health ->
+                    state.update { current -> current.copy(appBlockingHealth = health) }
+                }
+            }
+            loadInstalledApps()
+            refreshProtectionState()
+        }
+
+        fun toggleApp(packageName: String) {
+            state.update { current ->
+                val selectedPackageNames = current.selectedPackageNames.toMutableSet()
+                if (!selectedPackageNames.add(packageName)) {
+                    selectedPackageNames.remove(packageName)
+                }
+                current.copy(selectedPackageNames = selectedPackageNames, startError = null)
+            }
+        }
+
+        fun selectDuration(selection: QuickBlockDurationSelection) {
+            state.update { current ->
+                current.copy(
+                    durationSelection = selection,
+                    startError = null,
+                )
+            }
+        }
+
+        fun updateCustomDuration(value: String) {
+            state.update { current ->
+                current.copy(
+                    customDurationMinutes = value.filter(Char::isDigit).take(MAX_CUSTOM_DURATION_DIGITS),
+                    startError = null,
+                )
+            }
+        }
+
+        fun startQuickBlock() {
+            val current = state.value
+            val durationMinutes = current.durationMinutes
+            if (durationMinutes == null || durationMinutes <= 0) {
+                state.update { it.copy(startError = "Choose a Quick Block duration.") }
+                return
+            }
+            if (durationMinutes > MAX_DURATION_MINUTES) {
+                state.update { it.copy(startError = "Quick Block duration cannot exceed 24 hours.") }
+                return
+            }
+            if (current.selectedPackageNames.isEmpty()) {
+                state.update { it.copy(startError = "Select at least one app to block.") }
+                return
+            }
+
+            viewModelScope.launch {
+                state.update {
+                    it.copy(
+                        isStarting = true,
+                        startError = null,
+                    )
+                }
+                permissionStateObserver.refresh()
+                when (
+                    val result =
+                        startQuickBlockUseCase(
+                            StartQuickBlockCommand(
+                                durationMs = durationMinutes * MILLIS_PER_MINUTE,
+                                blockedApps = current.selectedPackageNames,
+                                bootId = bootIdProvider.currentBootId(),
+                            ),
+                        )
+                ) {
+                    is StartQuickBlockResult.Started ->
+                        state.update {
+                            it.copy(
+                                isStarting = false,
+                            )
+                        }
+
+                    is StartQuickBlockResult.PreconditionsNotMet -> {
+                        state.update {
+                            it.copy(
+                                isStarting = false,
+                            )
+                        }
+                        navigation.emit(QuickBlockNavigation.ACCESSIBILITY_CONSENT)
+                    }
+
+                    StartQuickBlockResult.ActiveQuickBlockExists ->
+                        state.update {
+                            it.copy(
+                                isStarting = false,
+                                startError = "A Quick Block is already active.",
+                            )
+                        }
+
+                    is StartQuickBlockResult.InvalidRequest ->
+                        state.update { it.copy(isStarting = false, startError = result.message) }
+                }
+            }
+        }
+
+        private fun loadInstalledApps() {
+            viewModelScope.launch {
+                try {
+                    val apps = installedAppRepository.getInstalledApps()
+                    installedAppsByPackage = apps.associateBy(InstalledApp::packageName)
+                    val stalePackageNames =
+                        state.value.savedPackageNames - installedAppsByPackage.keys
+                    stalePackageNames.forEach { packageName ->
+                        blocklistRepository.removeBlockApp(packageName)
+                    }
+                    state.update { current ->
+                        current.copy(
+                            savedApps =
+                                current.savedPackageNames
+                                    .mapNotNull(installedAppsByPackage::get),
+                        )
+                    }
+                } catch (_: Exception) {
+                    state.update { current -> current.copy(startError = "Apps could not be loaded.") }
+                }
+            }
+        }
+
+        private fun refreshProtectionState() {
+            viewModelScope.launch {
+                permissionStateObserver.refresh()
+            }
+        }
+
+        private fun QuickBlock.remainingDurationMs(): Long {
+            val isCurrentBoot = bootId != null && bootId == bootIdProvider.currentBootId()
+            return if (isCurrentBoot) {
+                val elapsedDurationMs = clock.elapsedRealtimeMillis() - startedAtElapsedRealtimeMs
+                (durationMs - elapsedDurationMs).coerceAtLeast(0)
+            } else {
+                (endsAtEpochMs - clock.currentTimeMillis()).coerceAtLeast(0)
+            }
+        }
+
+        private fun QuickBlockUiState.withActiveQuickBlocks(quickBlocks: List<QuickBlock>): QuickBlockUiState {
+            val activeQuickBlock = quickBlocks.firstOrNull()
+            val activeDurationSelection =
+                activeQuickBlock?.let(::durationSelectionFor)
+            return copy(
+                activeQuickBlocks = quickBlocks,
+                selectedPackageNames =
+                    activeQuickBlock?.blockedApps?.toSet() ?: selectedPackageNames,
+                durationSelection = activeDurationSelection ?: durationSelection,
+                customDurationMinutes =
+                    if (
+                        activeQuickBlock != null &&
+                        activeDurationSelection == QuickBlockDurationSelection.CUSTOM
+                    ) {
+                        activeQuickBlock.durationMinutes().toString()
+                    } else {
+                        customDurationMinutes
+                    },
+                activeQuickBlockRemainingTime =
+                    activeQuickBlock?.let { quickBlock ->
+                        QuickBlockTimeFormatter.formatRemaining(quickBlock.remainingDurationMs())
+                    },
+                activeQuickBlockAppCount = activeQuickBlock?.blockedApps?.size ?: 0,
+            )
+        }
+
+        private fun durationSelectionFor(quickBlock: QuickBlock): QuickBlockDurationSelection {
+            val durationMinutes = quickBlock.durationMinutes()
+            return QuickBlockDurationSelection.entries.firstOrNull { selection ->
+                selection.minutes == durationMinutes
+            } ?: QuickBlockDurationSelection.CUSTOM
+        }
+
+        private fun QuickBlock.durationMinutes(): Int = (durationMs / MILLIS_PER_MINUTE).toInt()
+
+        private companion object {
+            const val MAX_CUSTOM_DURATION_DIGITS = 4
+            const val MAX_DURATION_MINUTES = 24 * 60
+            const val MILLIS_PER_MINUTE = 60_000L
+            const val TICK_INTERVAL_MS = 1_000L
+        }
+    }

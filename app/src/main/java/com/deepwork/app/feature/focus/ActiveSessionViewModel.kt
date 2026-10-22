@@ -40,7 +40,10 @@ class ActiveSessionViewModel
                 secondTicker(),
             ) { session, appBlockingHealth, notificationHealth, _ ->
                 if (session == null) {
-                    ActiveSessionUiState(isLoading = false)
+                    ActiveSessionUiState(
+                        isLoading = false,
+                        completedSessionId = sessionRepository.getPendingReflectionPrompt()?.id,
+                    )
                 } else {
                     val timing =
                         sessionTimeCalculator.calculate(

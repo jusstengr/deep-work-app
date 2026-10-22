@@ -12,6 +12,8 @@ fun DeepWorkApp(
     onOpenDndPolicyAccess: () -> Unit,
     reflectionSessionId: String? = null,
     onReflectionNavigationHandled: () -> Unit = {},
+    activeSessionId: String? = null,
+    onActiveSessionNavigationHandled: () -> Unit = {},
 ) {
     val navController = rememberNavController()
 
@@ -28,6 +30,8 @@ fun DeepWorkApp(
             onOpenDndPolicyAccess = onOpenDndPolicyAccess,
             reflectionSessionId = reflectionSessionId,
             onReflectionNavigationHandled = onReflectionNavigationHandled,
+            activeSessionId = activeSessionId,
+            onActiveSessionNavigationHandled = onActiveSessionNavigationHandled,
         )
     }
 }

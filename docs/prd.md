@@ -398,6 +398,10 @@ we have no exit).
 Quick Block is conceptually separate from Deep Work sessions and must
 not create a fake session record.
 
+Only one Quick Block can be active at a time. A Quick Block may overlap
+with a Deep Work session, but another Quick Block cannot start until the
+current Quick Block expires.
+
 **Early cancellation — confirmed with client, resolved:** there is no
 in-app early-cancellation for an active Quick Block, by deliberate
 client design. The client's own reasoning: the commitment should be

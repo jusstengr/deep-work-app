@@ -43,7 +43,11 @@ class InterruptionActivity : ComponentActivity() {
                     content = content,
                     onAction = {
                         if (content.opensDeepWork) {
-                            interruptionNavigator.openDeepWork()
+                            intent
+                                .getStringExtra(EXTRA_OWNER_ID)
+                                ?.let(interruptionNavigator::openDeepWork)
+                        } else {
+                            interruptionNavigator.openHome()
                         }
                         finish()
                     },
@@ -64,17 +68,20 @@ class InterruptionActivity : ComponentActivity() {
 
     companion object {
         private const val EXTRA_OWNER_TYPE = "owner_type"
+        private const val EXTRA_OWNER_ID = "owner_id"
         private const val EXTRA_QUICK_BLOCK_ENDS_AT_LABEL = "quick_block_ends_at_label"
         private const val EXTRA_PRESENTATION_ID = "presentation_id"
 
         fun createIntent(
             context: Context,
             ownerType: OwnerType,
+            ownerId: String,
             quickBlockEndsAtLabel: String?,
             presentationId: String,
         ): Intent =
             Intent(context, InterruptionActivity::class.java)
                 .putExtra(EXTRA_OWNER_TYPE, ownerType.name)
+                .putExtra(EXTRA_OWNER_ID, ownerId)
                 .putExtra(EXTRA_QUICK_BLOCK_ENDS_AT_LABEL, quickBlockEndsAtLabel)
                 .putExtra(EXTRA_PRESENTATION_ID, presentationId)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

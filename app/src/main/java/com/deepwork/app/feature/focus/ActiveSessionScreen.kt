@@ -28,19 +28,20 @@ import com.deepwork.app.core.ui.theme.NearBlack
 @Composable
 fun ActiveSessionScreen(
     viewModel: ActiveSessionViewModel,
+    fallbackSessionId: String?,
     onSessionFinished: (String) -> Unit,
     onQuitSession: (String) -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    var sessionId by rememberSaveable { mutableStateOf<String?>(null) }
+    var sessionId by rememberSaveable(fallbackSessionId) { mutableStateOf(fallbackSessionId) }
 
     LaunchedEffect(uiState.sessionId) {
         uiState.sessionId?.let { sessionId = it }
     }
 
-    LaunchedEffect(uiState.isLoading, uiState.hasLiveSession) {
+    LaunchedEffect(uiState.isLoading, uiState.hasLiveSession, uiState.completedSessionId) {
         if (!uiState.isLoading && !uiState.hasLiveSession) {
-            sessionId?.let(onSessionFinished)
+            (uiState.completedSessionId ?: sessionId)?.let(onSessionFinished)
         }
     }
 

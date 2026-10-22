@@ -20,6 +20,13 @@ fun UnavailableContent(reason: HealthReason?) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyLarge,
         )
+        Text(
+            text =
+                "We use Accessibility access only to detect when a selected distracting app is " +
+                    "opened during an active session, and to return you to your Home screen. We do " +
+                    "not read screen content, messages, or anything you type.",
+            style = MaterialTheme.typography.bodyLarge,
+        )
     }
 }
 
@@ -42,6 +49,6 @@ private fun unavailableDescription(reason: HealthReason?): String =
                 "Allow notifications, then try again."
 
         else ->
-            "Deep Work cannot confirm app blocking right now. You can still use timers, goals, " +
-                "and reflection without it."
+            "Accessibility access is off. Turn on Deep Work focus support in Android Settings, " +
+                "then return here so Deep Work can verify the connection."
     }

@@ -37,11 +37,13 @@ class MainActivity : ComponentActivity() {
     lateinit var sessionRepository: SessionRepository
 
     private var reflectionSessionId by mutableStateOf<String?>(null)
+    private var activeSessionId by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         reflectionSessionId = intent.reflectionSessionId()
+        activeSessionId = intent.activeSessionId()
         setContent {
             DeepWorkTheme {
                 DeepWorkApp(
@@ -49,6 +51,8 @@ class MainActivity : ComponentActivity() {
                     onOpenDndPolicyAccess = dndPolicyAccessNavigator::openDndPolicyAccessSettings,
                     reflectionSessionId = reflectionSessionId,
                     onReflectionNavigationHandled = { reflectionSessionId = null },
+                    activeSessionId = activeSessionId,
+                    onActiveSessionNavigationHandled = { activeSessionId = null },
                 )
             }
         }
@@ -69,11 +73,15 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         reflectionSessionId = intent.reflectionSessionId()
+        activeSessionId = intent.activeSessionId()
     }
 
     private fun android.content.Intent.reflectionSessionId() = getStringExtra(EXTRA_REFLECTION_SESSION_ID)
 
+    private fun android.content.Intent.activeSessionId() = getStringExtra(EXTRA_ACTIVE_SESSION_ID)
+
     companion object {
         const val EXTRA_REFLECTION_SESSION_ID = "com.deepwork.app.extra.REFLECTION_SESSION_ID"
+        const val EXTRA_ACTIVE_SESSION_ID = "com.deepwork.app.extra.ACTIVE_SESSION_ID"
     }
 }

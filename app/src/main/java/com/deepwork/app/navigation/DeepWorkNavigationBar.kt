@@ -30,6 +30,7 @@ import com.deepwork.app.core.ui.theme.Charcoal
 import com.deepwork.app.core.ui.theme.Graphite
 import com.deepwork.app.core.ui.theme.MutedGray
 import com.deepwork.app.core.ui.theme.White
+import com.deepwork.app.feature.block.BlockRoutes
 import com.deepwork.app.feature.focus.FocusRoutes
 import com.deepwork.app.feature.reflection.ReflectionRoutes
 
@@ -62,6 +63,13 @@ fun DeepWorkNavigationBar(navController: NavHostController) {
                                         FocusRoutes.ACTIVE_SESSION,
                                         FocusRoutes.ACCESSIBILITY_CONSENT,
                                         ReflectionRoutes.REFLECTION,
+                                    )
+
+                            DeepWorkTab.Block ->
+                                currentDestination?.route in
+                                    setOf(
+                                        DeepWorkTab.Block.route,
+                                        BlockRoutes.MANAGE_APPS,
                                     )
 
                             else ->
