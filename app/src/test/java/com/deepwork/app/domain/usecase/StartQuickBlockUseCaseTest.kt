@@ -115,7 +115,7 @@ class StartQuickBlockUseCaseTest {
         }
 
     @Test
-    fun doesNotCreateQuickBlockWhileAnotherQuickBlockIsActive() =
+    fun createsQuickBlockWhileAnotherQuickBlockIsActive() =
         runBlocking {
             val quickBlockRepository = FakeQuickBlockRepository()
             quickBlockRepository.saveQuickBlock(
@@ -151,10 +151,11 @@ class StartQuickBlockUseCaseTest {
                     ),
                 )
 
-            assertEquals(StartQuickBlockResult.ActiveQuickBlockExists, result)
-            assertEquals(1, quickBlockRepository.observeUnfinalizedQuickBlocks().first().size)
-            assertTrue(blockingController.startedOwners.isEmpty())
-            assertEquals(0, protectionServiceController.startIfLiveProtectionExistsCallCount)
+            val started = result as StartQuickBlockResult.Started
+            assertEquals(setOf("com.example.distraction"), started.quickBlock.blockedApps.toSet())
+            assertEquals(2, quickBlockRepository.observeUnfinalizedQuickBlocks().first().size)
+            assertEquals(1, blockingController.startedOwners.size)
+            assertEquals(1, protectionServiceController.startIfLiveProtectionExistsCallCount)
         }
 
     private fun preconditionEvaluator(): ProtectionPreconditionEvaluator =

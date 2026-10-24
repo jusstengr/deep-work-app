@@ -88,12 +88,18 @@ fun HistorySessionDetailScreen(
                             label = "STATUS",
                             value = session.historyStatusLabel(),
                             modifier = Modifier.weight(1f),
+                            valueStyle = MaterialTheme.typography.bodyLarge,
+                            valueMaxLines = 2,
+                            valueOverflow = TextOverflow.Clip,
                         )
                         Spacer(modifier = Modifier.width(DeepWorkSpacing.Large))
                         HistoryMetric(
                             label = "PROTECTION",
                             value = integrity.text,
                             modifier = Modifier.weight(1f),
+                            valueStyle = MaterialTheme.typography.bodyLarge,
+                            valueMaxLines = 2,
+                            valueOverflow = TextOverflow.Clip,
                         )
                     }
                     Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))
@@ -134,12 +140,18 @@ fun HistorySessionDetailScreen(
                                 label = "GOAL OUTCOME",
                                 value = session.goalOutcome.historyLabel(),
                                 modifier = Modifier.weight(1f),
+                                valueStyle = MaterialTheme.typography.bodyLarge,
+                                valueMaxLines = 2,
+                                valueOverflow = TextOverflow.Clip,
                             )
                             Spacer(modifier = Modifier.width(DeepWorkSpacing.Large))
                             HistoryMetric(
                                 label = "DISTRACTIONS",
                                 value = session.distractionBucket?.historyLabel() ?: "--",
                                 modifier = Modifier.weight(1f),
+                                valueStyle = MaterialTheme.typography.bodyLarge,
+                                valueMaxLines = 2,
+                                valueOverflow = TextOverflow.Clip,
                             )
                         }
                         Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))

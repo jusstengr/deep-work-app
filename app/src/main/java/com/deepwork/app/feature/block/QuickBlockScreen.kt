@@ -53,6 +53,7 @@ fun QuickBlockScreen(
     viewModel: QuickBlockViewModel,
     onManageApps: () -> Unit,
     onOpenAppBlockingRepair: () -> Unit,
+    onOpenQuickBlock: (String) -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val customDurationFocusRequester = remember { FocusRequester() }
@@ -134,7 +135,6 @@ fun QuickBlockScreen(
                     apps = uiState.savedApps,
                     selectedPackageNames = uiState.selectedPackageNames,
                     onToggleApp = viewModel::toggleApp,
-                    enabled = !hasActiveQuickBlock,
                 )
                 Spacer(modifier = Modifier.height(DeepWorkSpacing.Small))
                 ManageAppsButton(onClick = onManageApps)
@@ -165,7 +165,6 @@ fun QuickBlockScreen(
                             }
                             viewModel.selectDuration(selection)
                         },
-                        enabled = !hasActiveQuickBlock,
                         modifier = Modifier.weight(1f),
                         shape = MaterialTheme.shapes.small,
                         border = BorderStroke(1.dp, if (isSelected) White else Graphite),
@@ -185,7 +184,7 @@ fun QuickBlockScreen(
                     }
                 }
             }
-            if (uiState.durationSelection == QuickBlockDurationSelection.CUSTOM && !hasActiveQuickBlock) {
+            if (uiState.durationSelection == QuickBlockDurationSelection.CUSTOM) {
                 Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
                 OutlinedTextField(
                     value = uiState.customDurationMinutes,
@@ -216,53 +215,50 @@ fun QuickBlockScreen(
                     }
                 }
             }
-            if (hasActiveQuickBlock) {
-                Spacer(modifier = Modifier.height(DeepWorkSpacing.XLarge))
+            Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))
+            Text(
+                text = "Blocked apps stay blocked until the time ends.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
+            uiState.startError?.let { error ->
                 Text(
-                    text = "BLOCKING ACTIVE",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.labelMedium,
-                )
-                Spacer(modifier = Modifier.height(DeepWorkSpacing.Small))
-                Text(
-                    text = uiState.activeQuickBlockRemainingTime.orEmpty(),
-                    style = MaterialTheme.typography.displayLarge,
-                )
-                Spacer(modifier = Modifier.height(DeepWorkSpacing.XSmall))
-                Text(
-                    text = "REMAINING",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.labelMedium,
-                )
-                Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))
-                val appCount = uiState.activeQuickBlockAppCount
-                Text(
-                    text = "$appCount ${if (appCount == 1) "APP" else "APPS"} BLOCKED",
-                    style = MaterialTheme.typography.labelMedium,
-                )
-            } else {
-                Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))
-                Text(
-                    text = "Blocked apps stay blocked until the time ends.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    text = error,
+                    color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodyLarge,
                 )
                 Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
-                uiState.startError?.let { error ->
+            }
+            SlideToConfirm(
+                label = if (uiState.isStarting) "STARTING QUICK BLOCK" else "SLIDE TO BLOCK",
+                onConfirmed = viewModel::startQuickBlock,
+                enabled =
+                    !uiState.isStarting &&
+                        uiState.selectedPackageNames.isNotEmpty() &&
+                        (uiState.durationMinutes ?: 0) > 0,
+            )
+            if (hasActiveQuickBlock) {
+                Spacer(modifier = Modifier.height(DeepWorkSpacing.XLarge))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Text(
-                        text = error,
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodyLarge,
+                        text = "ACTIVE QUICK BLOCKS",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelMedium,
                     )
-                    Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
+                    Text(
+                        text = uiState.activeQuickBlocks.size.toString(),
+                        style = MaterialTheme.typography.labelMedium,
+                    )
                 }
-                SlideToConfirm(
-                    label = if (uiState.isStarting) "STARTING QUICK BLOCK" else "SLIDE TO BLOCK",
-                    onConfirmed = viewModel::startQuickBlock,
-                    enabled =
-                        !uiState.isStarting &&
-                            uiState.selectedPackageNames.isNotEmpty() &&
-                            (uiState.durationMinutes ?: 0) > 0,
+                Spacer(modifier = Modifier.height(DeepWorkSpacing.Small))
+                ActiveQuickBlockList(
+                    quickBlocks = uiState.activeQuickBlocks,
+                    onOpenQuickBlock = onOpenQuickBlock,
                 )
             }
         }

@@ -99,6 +99,39 @@ class ProtectionCoordinatorTest {
         }
 
     @Test
+    fun `reconcile protects every live Quick Block independently`() =
+        runBlocking {
+            val fixture = fixture()
+            val firstQuickBlock =
+                quickBlock(
+                    id = "quick-block-first",
+                    durationMs = 1_000,
+                    endsAtEpochMs = 2_000,
+                    blockedApp = "com.example.first",
+                )
+            val secondQuickBlock =
+                quickBlock(
+                    id = "quick-block-second",
+                    durationMs = 2_000,
+                    endsAtEpochMs = 3_000,
+                    blockedApp = "com.example.second",
+                )
+            fixture.quickBlockRepository.saveQuickBlock(firstQuickBlock)
+            fixture.quickBlockRepository.saveQuickBlock(secondQuickBlock)
+
+            val result = fixture.coordinator.reconcile()
+
+            assertTrue(result.hasLiveProtection)
+            assertEquals(
+                setOf(firstQuickBlock.id, secondQuickBlock.id),
+                fixture.blockingController.startedOwners
+                    .map(ProtectionOwner::id)
+                    .toSet(),
+            )
+            assertTrue(fixture.blockingController.stoppedOwners.isEmpty())
+        }
+
+    @Test
     fun `reconcile keeps a session alive when the user continued without protection`() =
         runBlocking {
             val fixture = fixture()
@@ -182,5 +215,21 @@ class ProtectionCoordinatorTest {
 
     private companion object {
         val SESSION_OWNER = ProtectionOwner("session-1", OwnerType.SESSION)
+
+        fun quickBlock(
+            id: String,
+            durationMs: Long,
+            endsAtEpochMs: Long,
+            blockedApp: String,
+        ) = com.deepwork.app.domain.model.QuickBlock(
+            id = id,
+            startedAtEpochMs = 1_000,
+            startedAtElapsedRealtimeMs = 500,
+            bootId = 1,
+            durationMs = durationMs,
+            endsAtEpochMs = endsAtEpochMs,
+            blockedApps = listOf(blockedApp),
+            finalizedAtEpochMs = null,
+        )
     }
 }

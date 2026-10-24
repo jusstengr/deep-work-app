@@ -42,6 +42,7 @@ class QuickBlockViewModel
         private val navigation = MutableSharedFlow<QuickBlockNavigation>()
         private val state = MutableStateFlow(QuickBlockUiState())
         private var installedAppsByPackage: Map<String, InstalledApp> = emptyMap()
+        private var liveQuickBlocks: List<QuickBlock> = emptyList()
 
         val navigationEvents: SharedFlow<QuickBlockNavigation> = navigation.asSharedFlow()
         val uiState: StateFlow<QuickBlockUiState> = state.asStateFlow()
@@ -51,18 +52,11 @@ class QuickBlockViewModel
                 blocklistRepository.observeSavedBlockApps().collect { savedApps ->
                     state.update { current ->
                         val savedPackageNames = savedApps.mapTo(linkedSetOf()) { it.packageName }
-                        val activeBlockedPackageNames =
-                            current.activeQuickBlocks
-                                .firstOrNull()
-                                ?.blockedApps
-                                ?.toSet()
                         current.copy(
                             savedApps = savedPackageNames.mapNotNull(installedAppsByPackage::get),
                             savedPackageNames = savedPackageNames,
                             selectedPackageNames =
-                                if (activeBlockedPackageNames != null) {
-                                    activeBlockedPackageNames.intersect(savedPackageNames)
-                                } else if (current.hasLoadedSavedApps) {
+                                if (current.hasLoadedSavedApps) {
                                     current.selectedPackageNames.intersect(savedPackageNames)
                                 } else {
                                     savedPackageNames
@@ -74,6 +68,7 @@ class QuickBlockViewModel
             }
             viewModelScope.launch {
                 quickBlockRepository.observeUnfinalizedQuickBlocks().collect { quickBlocks ->
+                    liveQuickBlocks = quickBlocks
                     state.update { current ->
                         current.withActiveQuickBlocks(quickBlocks)
                     }
@@ -81,7 +76,7 @@ class QuickBlockViewModel
             }
             viewModelScope.launch {
                 while (isActive) {
-                    state.update { current -> current.withActiveQuickBlocks(current.activeQuickBlocks) }
+                    state.update { current -> current.withActiveQuickBlocks(liveQuickBlocks) }
                     delay(TICK_INTERVAL_MS)
                 }
             }
@@ -160,6 +155,7 @@ class QuickBlockViewModel
                         state.update {
                             it.copy(
                                 isStarting = false,
+                                selectedPackageNames = emptySet(),
                             )
                         }
 
@@ -171,14 +167,6 @@ class QuickBlockViewModel
                         }
                         navigation.emit(QuickBlockNavigation.ACCESSIBILITY_CONSENT)
                     }
-
-                    StartQuickBlockResult.ActiveQuickBlockExists ->
-                        state.update {
-                            it.copy(
-                                isStarting = false,
-                                startError = "A Quick Block is already active.",
-                            )
-                        }
 
                     is StartQuickBlockResult.InvalidRequest ->
                         state.update { it.copy(isStarting = false, startError = result.message) }
@@ -226,39 +214,30 @@ class QuickBlockViewModel
         }
 
         private fun QuickBlockUiState.withActiveQuickBlocks(quickBlocks: List<QuickBlock>): QuickBlockUiState {
-            val activeQuickBlock = quickBlocks.firstOrNull()
-            val activeDurationSelection =
-                activeQuickBlock?.let(::durationSelectionFor)
+            val activeQuickBlocks =
+                quickBlocks
+                    .mapNotNull { quickBlock ->
+                        val remainingDurationMs = quickBlock.remainingDurationMs()
+                        quickBlock
+                            .takeIf { remainingDurationMs > 0 }
+                            ?.let { activeQuickBlock ->
+                                ActiveQuickBlockUiModel(
+                                    id = activeQuickBlock.id,
+                                    appCount = activeQuickBlock.blockedApps.size,
+                                    remainingTime = QuickBlockTimeFormatter.formatRemaining(remainingDurationMs),
+                                    endsAtLabel =
+                                        QuickBlockTimeFormatter.formatEndsAt(
+                                            epochMs = activeQuickBlock.endsAtEpochMs,
+                                            zoneId = clock.zoneId(),
+                                        ),
+                                    endsAtEpochMs = activeQuickBlock.endsAtEpochMs,
+                                )
+                            }
+                    }.sortedBy(ActiveQuickBlockUiModel::endsAtEpochMs)
             return copy(
-                activeQuickBlocks = quickBlocks,
-                selectedPackageNames =
-                    activeQuickBlock?.blockedApps?.toSet() ?: selectedPackageNames,
-                durationSelection = activeDurationSelection ?: durationSelection,
-                customDurationMinutes =
-                    if (
-                        activeQuickBlock != null &&
-                        activeDurationSelection == QuickBlockDurationSelection.CUSTOM
-                    ) {
-                        activeQuickBlock.durationMinutes().toString()
-                    } else {
-                        customDurationMinutes
-                    },
-                activeQuickBlockRemainingTime =
-                    activeQuickBlock?.let { quickBlock ->
-                        QuickBlockTimeFormatter.formatRemaining(quickBlock.remainingDurationMs())
-                    },
-                activeQuickBlockAppCount = activeQuickBlock?.blockedApps?.size ?: 0,
+                activeQuickBlocks = activeQuickBlocks,
             )
         }
-
-        private fun durationSelectionFor(quickBlock: QuickBlock): QuickBlockDurationSelection {
-            val durationMinutes = quickBlock.durationMinutes()
-            return QuickBlockDurationSelection.entries.firstOrNull { selection ->
-                selection.minutes == durationMinutes
-            } ?: QuickBlockDurationSelection.CUSTOM
-        }
-
-        private fun QuickBlock.durationMinutes(): Int = (durationMs / MILLIS_PER_MINUTE).toInt()
 
         private companion object {
             const val MAX_CUSTOM_DURATION_DIGITS = 4

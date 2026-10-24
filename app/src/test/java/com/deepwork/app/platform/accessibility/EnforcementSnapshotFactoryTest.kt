@@ -29,6 +29,34 @@ class EnforcementSnapshotFactoryTest {
     }
 
     @Test
+    fun `quick block with latest expiry owns a package shared by multiple quick blocks`() {
+        val earliestQuickBlock =
+            quickBlock(
+                id = "quick-block-earliest",
+                durationMs = 1_000,
+                endsAtEpochMs = 2_000,
+            )
+        val latestQuickBlock =
+            quickBlock(
+                id = "quick-block-latest",
+                durationMs = 3_000,
+                endsAtEpochMs = 4_000,
+            )
+
+        val snapshot =
+            factory.create(
+                liveSession = null,
+                liveQuickBlocks = listOf(earliestQuickBlock, latestQuickBlock),
+                excludedPackages = emptySet(),
+                nowElapsedRealtimeMs = 600,
+                nowEpochMs = 1_100,
+                currentBootId = 1,
+            )
+
+        assertEquals("quick-block-latest", snapshot.ownersByPackage.getValue(PACKAGE_NAME).id)
+    }
+
+    @Test
     fun `expired quick block is absent from the snapshot`() {
         val snapshot =
             factory.create(
@@ -79,14 +107,19 @@ class EnforcementSnapshotFactoryTest {
         assertFalse(snapshot.blockedPackages.contains(PACKAGE_NAME))
     }
 
-    private fun quickBlock(blockedApps: List<String> = listOf(PACKAGE_NAME)): QuickBlock =
+    private fun quickBlock(
+        id: String = "quick-block-1",
+        durationMs: Long = 1_000,
+        endsAtEpochMs: Long = 2_000,
+        blockedApps: List<String> = listOf(PACKAGE_NAME),
+    ): QuickBlock =
         QuickBlock(
-            id = "quick-block-1",
+            id = id,
             startedAtEpochMs = 1_000,
             startedAtElapsedRealtimeMs = 500,
             bootId = 1,
-            durationMs = 1_000,
-            endsAtEpochMs = 2_000,
+            durationMs = durationMs,
+            endsAtEpochMs = endsAtEpochMs,
             blockedApps = blockedApps,
             finalizedAtEpochMs = null,
         )

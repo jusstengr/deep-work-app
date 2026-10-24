@@ -178,9 +178,10 @@ ACTIVE ──endsAt reached──▶ EXPIRED      (no other exit; no early cance
 ```
 
 - Never creates a `SessionEntity`; never appears in Focus History.
-- At most one Quick Block is live at a time. A Quick Block may overlap with a
-  Deep Work session, but a second Quick Block is rejected until the current one
-  expires.
+- Multiple Quick Blocks may be live at a time. Each keeps its own selected-app
+  snapshot and expiry. A Quick Block may overlap with a Deep Work session, and
+  a package shared by several Quick Blocks remains blocked until the last
+  applicable Quick Block expires.
 - Expiry is evaluated against the clock at enforcement time, so blocking stops correctly even if no service is alive to "finish" the block. A finalize step runs at next opportunity (service tick or app launch).
 - Force-stop ends protection (Android behavior). No UI makes this discoverable.
 
@@ -385,11 +386,18 @@ production implementations. Fakes implement the same interfaces for tests.
 ```kotlin
 data class EnforcementSnapshot(
     val blockedPackages: Set<String>,             // union of live session + live quick block
-    val ownersByPackage: Map<String, ProtectionOwner>,
+    val ownersByPackage: Map<String, ProtectionOwner>, // session wins; otherwise the latest Quick Block expiry wins
     val endsAtElapsedMs: Long                     // max end among owners; per-owner checked too
 )
 // @Volatile in-memory holder, updated by a coroutine collecting Room flows.
 ```
+
+Multiple live Quick Blocks may include the same package. blockedPackages
+is their union. For interruption copy and attempt attribution,
+ownersByPackage selects a live Deep Work session first; otherwise it
+selects the Quick Block with the furthest expiry, so its displayed end
+time remains truthful. The package remains blocked by every applicable
+owner until the final owner expires.
 
 **Event handling algorithm**
 1. `onAccessibilityEvent`: read only `event.packageName` (nullable → ignore).
@@ -513,9 +521,17 @@ One screen, three tappable groups: goal outcome (3), distraction count bucket (4
 
 **UI (Block tab):** saved apps as toggle chips (all preselected) → duration control (30 min / 1 h / 2 h / custom) → **slide-to-block** control. Directly above the slider show a plain-language line: *"Blocked apps stay blocked until the time ends."* (mirrors the client's reference; honest before commitment).
 
-`StartQuickBlockUseCase`: persist `QuickBlockEntity` first → `BlockingController` only (no notification protection) → foreground service → health rows. No early-cancel affordance anywhere, and no reachable path that looks like one. Expiry and finalize as in Section 6.2. Slide-to-confirm is a reusable `core/ui` component (deliberate gesture, must not trigger from accidental touches: require a full-width drag, spring back if released early).
+`StartQuickBlockUseCase`: persist one `QuickBlockEntity` per slide first → `BlockingController` only (no notification protection) → foreground service → health rows. Starting a new Quick Block never replaces an existing one. No early-cancel affordance exists anywhere, and no reachable path looks like one. Expiry and finalization follow Section 6.2 independently for every block. Slide-to-confirm is a reusable `core/ui` component (deliberate gesture, must not trigger from accidental touches: require a full-width drag, spring back after a successful start or early release).
 
 **Open:** maximum custom duration. The client's reference app allows up to 30 days; with no exit, an over-long accidental block is severe. See Decision D-8.
+
+**Parallel Quick Blocks (D-11):** The setup remains available after a
+block starts so the user can create another independent Quick Block.
+Each Quick Block persists its own selected-app snapshot and expiry.
+The Block tab lists live blocks as compact expiry rows; each opens a
+read-only detail screen with its apps and remaining time. Expiry and
+finalization are independent. No early-cancellation route exists for
+any individual block.
 
 ### 9.5 History, Reports, Streak (PRD 9.7, 9.8)
 
@@ -655,6 +671,7 @@ Owner = who resolves. None blocks starting the build except where noted.
 | D-8 | Quick Block minimum/maximum duration (no exit exists) | **Locked: capped at 24 h** (PRD 9.3). His reference app allowed 30 days; ours is deliberately narrower given there's no exit | Resolved |
 | D-9 | Quit reason format (PRD says "reason" only) | Preset chips + free-text "Other" so quit-reason distribution is measurable | No |
 | D-10 | Overlapping Deep Work session + Quick Block | **Locked:** allowed. Each protection owns its own apps and ends independently (session: quit friction or planned end; Quick Block: expiry only). Quitting a session never unblocks an app a Quick Block also holds | No |
+| D-11 | Parallel Quick Blocks | **Locked:** allowed. Each Quick Block stores its own selected-app snapshot and expiry. Packages are blocked by the union of active blocks; a package in more than one remains blocked until the final applicable block expires. There is no early-cancellation UI for any block. | Resolved |
 
 ### Verification items (do during build; each has a fallback)
 

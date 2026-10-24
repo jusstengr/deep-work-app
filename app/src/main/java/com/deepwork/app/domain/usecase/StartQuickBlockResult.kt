@@ -11,8 +11,6 @@ sealed interface StartQuickBlockResult {
         val preconditions: List<ProtectionPrecondition>,
     ) : StartQuickBlockResult
 
-    data object ActiveQuickBlockExists : StartQuickBlockResult
-
     data class InvalidRequest(
         val message: String,
     ) : StartQuickBlockResult

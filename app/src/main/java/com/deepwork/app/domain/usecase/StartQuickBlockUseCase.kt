@@ -45,15 +45,6 @@ class StartQuickBlockUseCase
             }
 
             val startedAtEpochMs = clock.currentTimeMillis()
-            val hasActiveQuickBlock =
-                quickBlockRepository
-                    .observeUnfinalizedQuickBlocks()
-                    .first()
-                    .any { quickBlock -> quickBlock.endsAtEpochMs > startedAtEpochMs }
-            if (hasActiveQuickBlock) {
-                return StartQuickBlockResult.ActiveQuickBlockExists
-            }
-
             val startedAtElapsedRealtimeMs = clock.elapsedRealtimeMillis()
             val quickBlock =
                 QuickBlock(

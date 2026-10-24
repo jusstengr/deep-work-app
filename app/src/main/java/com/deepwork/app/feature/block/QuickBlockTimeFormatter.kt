@@ -1,5 +1,10 @@
 package com.deepwork.app.feature.block
 
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
 object QuickBlockTimeFormatter {
     fun formatRemaining(durationMs: Long): String {
         val totalSeconds = (durationMs.coerceAtLeast(0) / MILLIS_PER_SECOND).toInt()
@@ -13,6 +18,14 @@ object QuickBlockTimeFormatter {
             "%d:%02d".format(minutes, seconds)
         }
     }
+
+    fun formatEndsAt(
+        epochMs: Long,
+        zoneId: ZoneId,
+    ): String =
+        DateTimeFormatter
+            .ofPattern("h:mm a", Locale.getDefault())
+            .format(Instant.ofEpochMilli(epochMs).atZone(zoneId))
 
     private const val MILLIS_PER_SECOND = 1_000L
     private const val SECONDS_PER_MINUTE = 60

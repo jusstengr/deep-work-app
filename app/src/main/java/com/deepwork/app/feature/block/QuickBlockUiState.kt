@@ -2,7 +2,6 @@ package com.deepwork.app.feature.block
 
 import com.deepwork.app.domain.model.HealthSnapshot
 import com.deepwork.app.domain.model.InstalledApp
-import com.deepwork.app.domain.model.QuickBlock
 
 data class QuickBlockUiState(
     val savedApps: List<InstalledApp> = emptyList(),
@@ -11,9 +10,7 @@ data class QuickBlockUiState(
     val durationSelection: QuickBlockDurationSelection = QuickBlockDurationSelection.SIXTY,
     val customDurationMinutes: String = "",
     val appBlockingHealth: HealthSnapshot? = null,
-    val activeQuickBlocks: List<QuickBlock> = emptyList(),
-    val activeQuickBlockRemainingTime: String? = null,
-    val activeQuickBlockAppCount: Int = 0,
+    val activeQuickBlocks: List<ActiveQuickBlockUiModel> = emptyList(),
     val startError: String? = null,
     val isStarting: Boolean = false,
     val hasLoadedSavedApps: Boolean = false,

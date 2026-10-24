@@ -18,6 +18,7 @@ import androidx.navigation.navArgument
 import com.deepwork.app.feature.block.BlockRoutes
 import com.deepwork.app.feature.block.BlocklistScreen
 import com.deepwork.app.feature.block.BlocklistViewModel
+import com.deepwork.app.feature.block.QuickBlockDetailScreen
 import com.deepwork.app.feature.block.QuickBlockScreen
 import com.deepwork.app.feature.block.QuickBlockViewModel
 import com.deepwork.app.feature.focus.ActiveSessionScreen
@@ -156,6 +157,25 @@ fun DeepWorkNavGraph(
                 viewModel = hiltViewModel<QuickBlockViewModel>(),
                 onManageApps = { navController.navigate(BlockRoutes.MANAGE_APPS) },
                 onOpenAppBlockingRepair = { navController.navigate(FocusRoutes.ACCESSIBILITY_CONSENT) },
+                onOpenQuickBlock = { quickBlockId ->
+                    navController.navigate(BlockRoutes.quickBlockDetail(quickBlockId))
+                },
+            )
+        }
+        composable(
+            route = BlockRoutes.QUICK_BLOCK_DETAIL,
+            arguments =
+                listOf(
+                    navArgument(BlockRoutes.QUICK_BLOCK_ID_ARGUMENT) {
+                        type = NavType.StringType
+                    },
+                ),
+        ) { backStackEntry ->
+            QuickBlockDetailScreen(
+                quickBlockId =
+                    requireNotNull(
+                        backStackEntry.arguments?.getString(BlockRoutes.QUICK_BLOCK_ID_ARGUMENT),
+                    ),
             )
         }
         composable(route = BlockRoutes.MANAGE_APPS) {
