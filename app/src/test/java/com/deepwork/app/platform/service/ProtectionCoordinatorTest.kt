@@ -47,6 +47,7 @@ class ProtectionCoordinatorTest {
         runBlocking {
             val fixture = fixture()
             val session = testSession(plannedDurationMs = 1_000)
+            fixture.reflectionPromptTracker.trackSession(session.id)
             fixture.sessionRepository.saveSession(session)
             fixture.healthEventRepository.recordEvent(
                 HealthEvent(
@@ -69,6 +70,7 @@ class ProtectionCoordinatorTest {
             assertEquals(1_000L, finalizedSession?.protectedDurationMs)
             assertEquals(1, fixture.blockingController.stoppedOwners.size)
             assertEquals(listOf(session.id), fixture.completionNotifier.completedSessions.map { value -> value.id })
+            assertEquals(session.id, fixture.reflectionPromptTracker.pendingSessionId.value)
         }
 
     @Test
@@ -134,6 +136,7 @@ class ProtectionCoordinatorTest {
         val healthEventRepository = FakeHealthEventRepository()
         val diagnosticEventRepository = FakeDiagnosticEventRepository()
         val completionNotifier = FakeSessionCompletionNotifier()
+        val reflectionPromptTracker = InMemorySessionReflectionPromptTracker()
         val sessionRepository = FakeSessionRepository()
         val quickBlockRepository = FakeQuickBlockRepository()
         val blockingController = FakeBlockingController()
@@ -149,6 +152,7 @@ class ProtectionCoordinatorTest {
                     notificationController = notificationController,
                     permissionStateObserver = permissionStateObserver,
                     sessionCompletionNotifier = completionNotifier,
+                    sessionReflectionPromptTracker = reflectionPromptTracker,
                     bootIdProvider = FakeBootIdProvider(),
                     diagnosticLogger = DiagnosticLogger(diagnosticEventRepository, clock),
                     clock = clock,
@@ -159,6 +163,7 @@ class ProtectionCoordinatorTest {
             blockingController = blockingController,
             notificationController = notificationController,
             completionNotifier = completionNotifier,
+            reflectionPromptTracker = reflectionPromptTracker,
             clock = clock,
         )
     }
@@ -171,6 +176,7 @@ class ProtectionCoordinatorTest {
         val blockingController: FakeBlockingController,
         val notificationController: FakeNotificationController,
         val completionNotifier: FakeSessionCompletionNotifier,
+        val reflectionPromptTracker: InMemorySessionReflectionPromptTracker,
         val clock: FakeClock,
     )
 

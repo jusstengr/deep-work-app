@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.deepwork.app.domain.model.DistractionBucket
 import com.deepwork.app.domain.model.GoalOutcome
+import com.deepwork.app.domain.repository.SessionReflectionPromptTracker
 import com.deepwork.app.domain.repository.SessionRepository
 import com.deepwork.app.domain.session.SessionStateMachine
 import com.deepwork.app.domain.usecase.ReflectOnSessionCommand
@@ -28,6 +29,7 @@ class ReflectionViewModel
     constructor(
         private val reflectOnSessionUseCase: ReflectOnSessionUseCase,
         private val sessionRepository: SessionRepository,
+        private val sessionReflectionPromptTracker: SessionReflectionPromptTracker,
         private val sessionStateMachine: SessionStateMachine,
         private val skipSessionReflectionUseCase: SkipSessionReflectionUseCase,
     ) : ViewModel() {
@@ -45,6 +47,7 @@ class ReflectionViewModel
             }
 
             loadedSessionId = sessionId
+            sessionReflectionPromptTracker.consumePrompt(sessionId)
             state.value = ReflectionUiState()
             viewModelScope.launch {
                 val session = sessionRepository.getSession(sessionId)

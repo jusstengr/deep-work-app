@@ -3,6 +3,7 @@ package com.deepwork.app.platform.service
 import com.deepwork.app.domain.protection.IntegrityCalculator
 import com.deepwork.app.domain.repository.BootIdProvider
 import com.deepwork.app.domain.repository.ProtectionServiceController
+import com.deepwork.app.domain.repository.SessionReflectionPromptTracker
 import com.deepwork.app.domain.session.SessionRecovery
 import com.deepwork.app.domain.session.SessionStateMachine
 import com.deepwork.app.platform.boot.AndroidBootIdProvider
@@ -27,6 +28,11 @@ abstract class ProtectionServiceModule {
     abstract fun bindSessionCompletionNotifier(
         implementation: AndroidSessionCompletionNotifier,
     ): SessionCompletionNotifier
+
+    @Binds
+    abstract fun bindSessionReflectionPromptTracker(
+        implementation: InMemorySessionReflectionPromptTracker,
+    ): SessionReflectionPromptTracker
 
     companion object {
         @Provides

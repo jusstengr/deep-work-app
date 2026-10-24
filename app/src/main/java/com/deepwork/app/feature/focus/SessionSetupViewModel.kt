@@ -7,6 +7,7 @@ import com.deepwork.app.domain.repository.BlocklistRepository
 import com.deepwork.app.domain.repository.BootIdProvider
 import com.deepwork.app.domain.repository.InstalledAppRepository
 import com.deepwork.app.domain.repository.PermissionStateObserver
+import com.deepwork.app.domain.repository.SessionReflectionPromptTracker
 import com.deepwork.app.domain.repository.SettingsRepository
 import com.deepwork.app.domain.usecase.StartSessionCommand
 import com.deepwork.app.domain.usecase.StartSessionResult
@@ -32,6 +33,7 @@ class SessionSetupViewModel
         private val installedAppRepository: InstalledAppRepository,
         private val permissionStateObserver: PermissionStateObserver,
         private val settingsRepository: SettingsRepository,
+        private val sessionReflectionPromptTracker: SessionReflectionPromptTracker,
         private val startSessionUseCase: StartSessionUseCase,
     ) : ViewModel() {
         private val state = MutableStateFlow(SessionSetupUiState())
@@ -125,6 +127,7 @@ class SessionSetupViewModel
                         )
                 ) {
                     is StartSessionResult.Started -> {
+                        sessionReflectionPromptTracker.trackSession(result.session.id)
                         state.update { it.copy(isStarting = false) }
                         navigationEvents.tryEmit(SessionSetupNavigation.ActiveSession)
                     }

@@ -27,6 +27,10 @@ import com.deepwork.app.feature.focus.FocusHomeViewModel
 import com.deepwork.app.feature.focus.FocusRoutes
 import com.deepwork.app.feature.focus.SessionSetupScreen
 import com.deepwork.app.feature.focus.SessionSetupViewModel
+import com.deepwork.app.feature.history.HistoryRoutes
+import com.deepwork.app.feature.history.HistoryScreen
+import com.deepwork.app.feature.history.HistorySessionDetailScreen
+import com.deepwork.app.feature.history.HistoryViewModel
 import com.deepwork.app.feature.onboarding.ui.AccessibilityConsentRoute
 import com.deepwork.app.feature.onboarding.ui.AccessibilityConsentViewModel
 import com.deepwork.app.feature.quitfriction.QuitFrictionRoute
@@ -57,6 +61,7 @@ fun DeepWorkNavGraph(
                 viewModel = hiltViewModel<FocusHomeViewModel>(),
                 onStartDeepWork = { navController.navigate(FocusRoutes.SETUP) },
                 onOpenActiveSession = navController::navigateToActiveSession,
+                onOpenReflection = navController::navigateToReflection,
             )
         }
         composable(route = FocusRoutes.SETUP) {
@@ -159,13 +164,33 @@ fun DeepWorkNavGraph(
                 onDone = navController::popBackStack,
             )
         }
-        DeepWorkTab.entries
-            .filterNot { tab -> tab == DeepWorkTab.Focus || tab == DeepWorkTab.Block }
-            .forEach { tab ->
-                composable(route = tab.route) {
-                    EmptyTabDestination()
-                }
-            }
+        composable(route = DeepWorkTab.History.route) {
+            HistoryScreen(
+                viewModel = hiltViewModel<HistoryViewModel>(),
+                onOpenSession = { sessionId ->
+                    navController.navigate(HistoryRoutes.sessionDetail(sessionId))
+                },
+            )
+        }
+        composable(
+            route = HistoryRoutes.SESSION_DETAIL,
+            arguments =
+                listOf(
+                    navArgument(HistoryRoutes.SESSION_ID_ARGUMENT) {
+                        type = NavType.StringType
+                    },
+                ),
+        ) { backStackEntry ->
+            HistorySessionDetailScreen(
+                sessionId =
+                    requireNotNull(
+                        backStackEntry.arguments?.getString(HistoryRoutes.SESSION_ID_ARGUMENT),
+                    ),
+            )
+        }
+        composable(route = DeepWorkTab.Profile.route) {
+            EmptyTabDestination()
+        }
     }
 
     LaunchedEffect(reflectionSessionId) {

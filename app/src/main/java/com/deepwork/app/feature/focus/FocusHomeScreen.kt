@@ -28,12 +28,18 @@ fun FocusHomeScreen(
     viewModel: FocusHomeViewModel,
     onStartDeepWork: () -> Unit,
     onOpenActiveSession: () -> Unit,
+    onOpenReflection: (String) -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val pendingReflectionSessionId = uiState.pendingReflectionSessionId
 
-    LaunchedEffect(uiState.hasLiveSession) {
-        if (uiState.hasLiveSession) {
-            onOpenActiveSession()
+    LaunchedEffect(uiState.hasLiveSession, pendingReflectionSessionId) {
+        when {
+            uiState.hasLiveSession -> onOpenActiveSession()
+            pendingReflectionSessionId != null -> {
+                viewModel.consumeReflectionPrompt(pendingReflectionSessionId)
+                onOpenReflection(pendingReflectionSessionId)
+            }
         }
     }
 

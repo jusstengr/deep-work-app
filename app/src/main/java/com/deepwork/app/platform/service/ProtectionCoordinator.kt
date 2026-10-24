@@ -15,6 +15,7 @@ import com.deepwork.app.domain.repository.HealthEventRepository
 import com.deepwork.app.domain.repository.NotificationController
 import com.deepwork.app.domain.repository.PermissionStateObserver
 import com.deepwork.app.domain.repository.QuickBlockRepository
+import com.deepwork.app.domain.repository.SessionReflectionPromptTracker
 import com.deepwork.app.domain.repository.SessionRepository
 import com.deepwork.app.domain.session.SessionRecovery
 import com.deepwork.app.platform.diagnostics.DiagnosticLogger
@@ -33,6 +34,7 @@ class ProtectionCoordinator
     @Inject
     constructor(
         private val sessionRepository: SessionRepository,
+        private val sessionReflectionPromptTracker: SessionReflectionPromptTracker,
         private val quickBlockRepository: QuickBlockRepository,
         private val healthEventRepository: HealthEventRepository,
         private val blockingController: BlockingController,
@@ -105,6 +107,9 @@ class ProtectionCoordinator
             }
 
             if (recovery.isFinalized) {
+                if (recovery.session.status == SessionStatus.COMPLETED) {
+                    sessionReflectionPromptTracker.markSessionCompleted(recovery.session.id)
+                }
                 finalizeSession(recovery.session, currentBootId)
                 return false
             }
