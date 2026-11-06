@@ -52,7 +52,6 @@ class SettingsDataStoreTest {
                     userName = "Aditya",
                     themeMode = ThemeMode.SYSTEM,
                     defaultDurationMinutes = 90,
-                    dailyTargetMinutes = 180,
                     notificationProtectionDefault = true,
                     quickBlockDefaultDurationMinutes = 30,
                     accessibilityConsentAt = 1_000,

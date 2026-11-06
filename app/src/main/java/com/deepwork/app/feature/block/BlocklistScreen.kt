@@ -17,8 +17,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.deepwork.app.core.ui.components.CompactTextField
 import com.deepwork.app.core.ui.components.DeepWorkScreenHeader
 import com.deepwork.app.core.ui.components.deepWorkScreenContentPadding
 import com.deepwork.app.core.ui.theme.DeepWorkSpacing
@@ -75,18 +74,10 @@ fun BlocklistScreen(
                         style = MaterialTheme.typography.bodyLarge,
                     )
                     Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))
-                    OutlinedTextField(
+                    CompactTextField(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        label = { Text("SEARCH APPS") },
-                        singleLine = true,
-                        colors =
-                            OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = White,
-                                unfocusedBorderColor = Graphite,
-                                focusedLabelColor = White,
-                            ),
+                        placeholder = "SEARCH APPS",
                     )
                     Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
                 }

@@ -40,4 +40,11 @@ class InMemorySessionReflectionPromptTracker
                 }
             }
         }
+
+        @Synchronized
+        override fun clear() {
+            trackedSessionId = null
+            consumedSessionId = null
+            promptSessionId.value = null
+        }
     }

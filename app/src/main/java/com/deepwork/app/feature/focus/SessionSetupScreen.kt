@@ -36,6 +36,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.deepwork.app.core.ui.components.CompactTextField
 import com.deepwork.app.core.ui.components.CompactToggle
 import com.deepwork.app.core.ui.components.DeepWorkScreenHeader
 import com.deepwork.app.core.ui.components.ManageAppsButton
@@ -167,26 +168,15 @@ fun SessionSetupScreen(
             }
             if (uiState.durationSelection == SessionDurationSelection.CUSTOM) {
                 Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
-                OutlinedTextField(
+                CompactTextField(
                     value = uiState.customDurationMinutes,
                     onValueChange = viewModel::updateCustomDuration,
-                    modifier =
+                    placeholder = "CUSTOM MINUTES",
+                    textFieldModifier =
                         Modifier
-                            .fillMaxWidth()
                             .bringIntoViewRequester(customDurationBringIntoViewRequester)
                             .focusRequester(customDurationFocusRequester),
-                    label = { Text("CUSTOM MINUTES") },
-                    keyboardOptions =
-                        androidx.compose.foundation.text.KeyboardOptions(
-                            keyboardType = KeyboardType.Number,
-                        ),
-                    singleLine = true,
-                    colors =
-                        OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = White,
-                            unfocusedBorderColor = Graphite,
-                            focusedLabelColor = White,
-                        ),
+                    keyboardType = KeyboardType.Number,
                 )
                 LaunchedEffect(shouldFocusCustomDuration) {
                     if (shouldFocusCustomDuration) {

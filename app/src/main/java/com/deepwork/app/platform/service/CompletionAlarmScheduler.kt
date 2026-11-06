@@ -42,6 +42,12 @@ class CompletionAlarmScheduler
             )
         }
 
+        fun cancelScheduledCompletion() {
+            context
+                .getSystemService(AlarmManager::class.java)
+                .cancel(completionPendingIntent())
+        }
+
         private fun completionPendingIntent(): PendingIntent =
             PendingIntent.getBroadcast(
                 context,

@@ -10,6 +10,7 @@ import com.deepwork.app.domain.repository.BootIdProvider
 import com.deepwork.app.domain.repository.InstalledAppRepository
 import com.deepwork.app.domain.repository.PermissionStateObserver
 import com.deepwork.app.domain.repository.QuickBlockRepository
+import com.deepwork.app.domain.repository.SettingsRepository
 import com.deepwork.app.domain.usecase.StartQuickBlockCommand
 import com.deepwork.app.domain.usecase.StartQuickBlockResult
 import com.deepwork.app.domain.usecase.StartQuickBlockUseCase
@@ -37,6 +38,7 @@ class QuickBlockViewModel
         private val installedAppRepository: InstalledAppRepository,
         private val permissionStateObserver: PermissionStateObserver,
         private val quickBlockRepository: QuickBlockRepository,
+        private val settingsRepository: SettingsRepository,
         private val startQuickBlockUseCase: StartQuickBlockUseCase,
     ) : ViewModel() {
         private val navigation = MutableSharedFlow<QuickBlockNavigation>()
@@ -48,6 +50,9 @@ class QuickBlockViewModel
         val uiState: StateFlow<QuickBlockUiState> = state.asStateFlow()
 
         init {
+            viewModelScope.launch {
+                settingsRepository.settings.collect(::applyDefaultsIfNeeded)
+            }
             viewModelScope.launch {
                 blocklistRepository.observeSavedBlockApps().collect { savedApps ->
                     state.update { current ->
@@ -203,6 +208,29 @@ class QuickBlockViewModel
             }
         }
 
+        private fun applyDefaultsIfNeeded(settings: com.deepwork.app.domain.model.Settings) {
+            state.update { current ->
+                if (current.hasAppliedDefaults) {
+                    current
+                } else {
+                    current.copy(
+                        durationSelection = defaultDurationSelection(settings.quickBlockDefaultDurationMinutes),
+                        customDurationMinutes =
+                            if (settings.quickBlockDefaultDurationMinutes in PRESET_DURATION_MINUTES) {
+                                ""
+                            } else {
+                                settings.quickBlockDefaultDurationMinutes.toString()
+                            },
+                        hasAppliedDefaults = true,
+                    )
+                }
+            }
+        }
+
+        private fun defaultDurationSelection(minutes: Int): QuickBlockDurationSelection =
+            QuickBlockDurationSelection.entries.firstOrNull { it.minutes == minutes }
+                ?: QuickBlockDurationSelection.CUSTOM
+
         private fun QuickBlock.remainingDurationMs(): Long {
             val isCurrentBoot = bootId != null && bootId == bootIdProvider.currentBootId()
             return if (isCurrentBoot) {
@@ -244,5 +272,7 @@ class QuickBlockViewModel
             const val MAX_DURATION_MINUTES = 24 * 60
             const val MILLIS_PER_MINUTE = 60_000L
             const val TICK_INTERVAL_MS = 1_000L
+            val PRESET_DURATION_MINUTES =
+                QuickBlockDurationSelection.entries.mapNotNull(QuickBlockDurationSelection::minutes).toSet()
         }
     }

@@ -34,4 +34,6 @@ class FakeSettingsRepository(
     override suspend fun clearSettings() {
         settingsState.value = Settings()
     }
+
+    fun settingsValue(): Settings = settingsState.value
 }

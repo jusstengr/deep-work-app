@@ -12,7 +12,6 @@ fun Preferences.toSettings(): Settings =
         themeMode = this[SettingsPreferenceKeys.themeMode].toThemeMode(),
         defaultDurationMinutes = this[SettingsPreferenceKeys.defaultDurationMinutes] ?: 50,
         defaultGoalBehavior = this[SettingsPreferenceKeys.defaultGoalBehavior].toDefaultGoalBehavior(),
-        dailyTargetMinutes = this[SettingsPreferenceKeys.dailyTargetMinutes],
         notificationProtectionDefault =
             this[SettingsPreferenceKeys.notificationProtectionDefault] ?: false,
         quickBlockDefaultDurationMinutes =
@@ -29,7 +28,6 @@ fun MutablePreferences.write(settings: Settings) {
     this[SettingsPreferenceKeys.themeMode] = settings.themeMode.name
     this[SettingsPreferenceKeys.defaultDurationMinutes] = settings.defaultDurationMinutes
     this[SettingsPreferenceKeys.defaultGoalBehavior] = settings.defaultGoalBehavior.name
-    writeNullable(SettingsPreferenceKeys.dailyTargetMinutes, settings.dailyTargetMinutes)
     this[SettingsPreferenceKeys.notificationProtectionDefault] = settings.notificationProtectionDefault
     this[SettingsPreferenceKeys.quickBlockDefaultDurationMinutes] =
         settings.quickBlockDefaultDurationMinutes

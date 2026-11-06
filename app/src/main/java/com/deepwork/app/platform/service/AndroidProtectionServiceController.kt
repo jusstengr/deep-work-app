@@ -1,6 +1,7 @@
 package com.deepwork.app.platform.service
 
 import android.content.Context
+import android.content.Intent
 import com.deepwork.app.domain.repository.ProtectionServiceController
 import com.deepwork.app.domain.repository.QuickBlockRepository
 import com.deepwork.app.domain.repository.SessionRepository
@@ -25,6 +26,11 @@ class AndroidProtectionServiceController
                 completionAlarmScheduler.scheduleNextCompletion()
                 requestReconciliation()
             }
+        }
+
+        override suspend fun stopActiveProtection() {
+            completionAlarmScheduler.cancelScheduledCompletion()
+            context.stopService(Intent(context, ProtectionForegroundService::class.java))
         }
 
         override fun requestReconciliation() {

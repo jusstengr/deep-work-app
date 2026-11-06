@@ -7,6 +7,7 @@ import com.deepwork.app.domain.repository.HealthEventRepository
 import com.deepwork.app.domain.repository.QuickBlockRepository
 import com.deepwork.app.domain.repository.SessionRepository
 import com.deepwork.app.domain.repository.SettingsRepository
+import com.deepwork.app.domain.repository.UserDataRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -37,4 +38,7 @@ abstract class DataRepositoryModule {
 
     @Binds
     abstract fun bindSettingsRepository(implementation: SettingsRepositoryImpl): SettingsRepository
+
+    @Binds
+    abstract fun bindUserDataRepository(implementation: UserDataRepositoryImpl): UserDataRepository
 }

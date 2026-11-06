@@ -10,6 +10,8 @@ import androidx.navigation.compose.rememberNavController
 fun DeepWorkApp(
     onOpenAccessibilitySettings: () -> Unit,
     onOpenDndPolicyAccess: () -> Unit,
+    onOpenOemGuidanceSettings: () -> Unit,
+    onExportDiagnostics: () -> Unit,
     reflectionSessionId: String? = null,
     onReflectionNavigationHandled: () -> Unit = {},
     activeSessionId: String? = null,
@@ -28,6 +30,8 @@ fun DeepWorkApp(
             contentPadding = contentPadding,
             onOpenAccessibilitySettings = onOpenAccessibilitySettings,
             onOpenDndPolicyAccess = onOpenDndPolicyAccess,
+            onOpenOemGuidanceSettings = onOpenOemGuidanceSettings,
+            onExportDiagnostics = onExportDiagnostics,
             reflectionSessionId = reflectionSessionId,
             onReflectionNavigationHandled = onReflectionNavigationHandled,
             activeSessionId = activeSessionId,

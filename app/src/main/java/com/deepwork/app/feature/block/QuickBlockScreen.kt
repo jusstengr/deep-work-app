@@ -16,8 +16,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,6 +32,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.deepwork.app.core.ui.components.CompactTextField
 import com.deepwork.app.core.ui.components.DeepWorkScreenHeader
 import com.deepwork.app.core.ui.components.ManageAppsButton
 import com.deepwork.app.core.ui.components.ProtectionIndicatorTone
@@ -186,26 +185,15 @@ fun QuickBlockScreen(
             }
             if (uiState.durationSelection == QuickBlockDurationSelection.CUSTOM) {
                 Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
-                OutlinedTextField(
+                CompactTextField(
                     value = uiState.customDurationMinutes,
                     onValueChange = viewModel::updateCustomDuration,
-                    modifier =
+                    placeholder = "CUSTOM MINUTES",
+                    textFieldModifier =
                         Modifier
-                            .fillMaxWidth()
                             .bringIntoViewRequester(customDurationBringIntoViewRequester)
                             .focusRequester(customDurationFocusRequester),
-                    label = { Text("CUSTOM MINUTES") },
-                    keyboardOptions =
-                        androidx.compose.foundation.text.KeyboardOptions(
-                            keyboardType = KeyboardType.Number,
-                        ),
-                    singleLine = true,
-                    colors =
-                        OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = White,
-                            unfocusedBorderColor = Graphite,
-                            focusedLabelColor = White,
-                        ),
+                    keyboardType = KeyboardType.Number,
                 )
                 LaunchedEffect(shouldFocusCustomDuration) {
                     if (shouldFocusCustomDuration) {

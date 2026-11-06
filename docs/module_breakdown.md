@@ -100,7 +100,7 @@ M14 Cross-cutting QA: edge cases, real-device regression, Play submission prep
 **Build:**
 - `domain/model/` — `Session`, `QuickBlock`, `SavedBlockApp`, `HealthEvent`, `BlockAttempt`, `ProtectionHealth`, `HealthReason`, `IntegrityState`, `SessionStatus`, `GoalOutcome`, `DistractionBucket`, `ProtectionOwner`, `OwnerType`, `Mechanism` (`architecture.md` Sections 6, 7.1).
 - `data/local/db/` — Room `AppDatabase`, all entities from tech doc Section 7.1 (`SessionEntity`, `QuickBlockEntity`, `SavedBlockAppEntity`, `HealthEventEntity`, `BlockAttemptEntity`, `DiagnosticEventEntity`), DAOs, `TypeConverters`, exported schema JSON committed to the repo.
-- `data/local/prefs/SettingsDataStore` — all keys from tech doc Section 7.3, with the defaults listed there (daily target off, notification protection default false, etc.).
+- `data/local/prefs/SettingsDataStore` — all keys from tech doc Section 7.3, with the defaults listed there (notification protection default false, etc.).
 - `domain/repository/` interfaces + `data/repository/` Room/DataStore-backed implementations, bound via Hilt.
 - History/Reports queries (tech doc Section 7.2): sessions-in-range, sum aggregates, streak query with per-row `zoneId` day-bucketing. Queries only — no UI consumes them yet.
 - Retention: `diagnostic_event` ring-buffer cap implemented now (tech doc Section 7.4), even though nothing writes to it yet.
@@ -296,7 +296,7 @@ M14 Cross-cutting QA: edge cases, real-device regression, Play submission prep
 **Depends on:** M1 (DataStore keys already exist), M6 (protection status to display), M3/M4 (repair actions need real controllers).
 
 **Build:**
-- `feature/profile/` — name, theme, default duration/goal behavior, daily target (off by default), notification-protection default, Quick Block default duration, manage saved blocklist (links to M11), protection status + repair actions (same `HealthSnapshot` used everywhere — one source of truth, not a duplicate check), OEM guidance link, Privacy Policy/Terms/version.
+- `feature/profile/` — name, theme, default duration/goal behavior, notification-protection default, Quick Block default duration, manage saved blocklist (links to M11), protection status + repair actions (same `HealthSnapshot` used everywhere — one source of truth, not a duplicate check), OEM guidance link, Privacy Policy/Terms/version.
 - Diagnostics export: user-initiated text file via `FileProvider` + share sheet (tech doc Section 7.4/8.9) — never automatic, never networked.
 - Delete data: real deletion across every Room table + DataStore + cancels any active protection (PRD 9.9 — reworded from "delete data/account" since there are no accounts in the MVP, per tech doc Section 16 delta #5).
 

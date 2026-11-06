@@ -10,7 +10,9 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
 import com.deepwork.app.core.ui.theme.DeepWorkTheme
 import com.deepwork.app.domain.repository.AccessibilitySettingsNavigator
+import com.deepwork.app.domain.repository.DiagnosticsExporter
 import com.deepwork.app.domain.repository.DndPolicyAccessNavigator
+import com.deepwork.app.domain.repository.OemGuidanceSettingsNavigator
 import com.deepwork.app.domain.repository.PermissionStateObserver
 import com.deepwork.app.domain.repository.ProtectionServiceController
 import com.deepwork.app.domain.repository.SessionRepository
@@ -34,6 +36,12 @@ class MainActivity : ComponentActivity() {
     lateinit var dndPolicyAccessNavigator: DndPolicyAccessNavigator
 
     @Inject
+    lateinit var diagnosticsExporter: DiagnosticsExporter
+
+    @Inject
+    lateinit var oemGuidanceSettingsNavigator: OemGuidanceSettingsNavigator
+
+    @Inject
     lateinit var sessionRepository: SessionRepository
 
     private var reflectionSessionId by mutableStateOf<String?>(null)
@@ -49,6 +57,12 @@ class MainActivity : ComponentActivity() {
                 DeepWorkApp(
                     onOpenAccessibilitySettings = accessibilitySettingsNavigator::openAccessibilitySettings,
                     onOpenDndPolicyAccess = dndPolicyAccessNavigator::openDndPolicyAccessSettings,
+                    onOpenOemGuidanceSettings = oemGuidanceSettingsNavigator::openAppSettings,
+                    onExportDiagnostics = {
+                        lifecycleScope.launch {
+                            diagnosticsExporter.exportAndShare()
+                        }
+                    },
                     reflectionSessionId = reflectionSessionId,
                     onReflectionNavigationHandled = { reflectionSessionId = null },
                     activeSessionId = activeSessionId,

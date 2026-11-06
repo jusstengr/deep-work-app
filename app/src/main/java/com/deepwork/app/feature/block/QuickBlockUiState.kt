@@ -12,6 +12,7 @@ data class QuickBlockUiState(
     val appBlockingHealth: HealthSnapshot? = null,
     val activeQuickBlocks: List<ActiveQuickBlockUiModel> = emptyList(),
     val startError: String? = null,
+    val hasAppliedDefaults: Boolean = false,
     val isStarting: Boolean = false,
     val hasLoadedSavedApps: Boolean = false,
 ) {

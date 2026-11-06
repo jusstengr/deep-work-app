@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavHostController
@@ -34,6 +36,16 @@ import com.deepwork.app.feature.history.HistorySessionDetailScreen
 import com.deepwork.app.feature.history.HistoryViewModel
 import com.deepwork.app.feature.onboarding.ui.AccessibilityConsentRoute
 import com.deepwork.app.feature.onboarding.ui.AccessibilityConsentViewModel
+import com.deepwork.app.feature.onboarding.ui.OemGuidanceScreen
+import com.deepwork.app.feature.onboarding.ui.OemGuidanceViewModel
+import com.deepwork.app.feature.profile.ProfileDataAndPrivacyScreen
+import com.deepwork.app.feature.profile.ProfileFocusDefaultsScreen
+import com.deepwork.app.feature.profile.ProfileLegalDocumentScreen
+import com.deepwork.app.feature.profile.ProfilePersonalScreen
+import com.deepwork.app.feature.profile.ProfileProtectionScreen
+import com.deepwork.app.feature.profile.ProfileRoutes
+import com.deepwork.app.feature.profile.ProfileScreen
+import com.deepwork.app.feature.profile.ProfileViewModel
 import com.deepwork.app.feature.quitfriction.QuitFrictionRoute
 import com.deepwork.app.feature.reflection.ReflectionRoute
 import com.deepwork.app.feature.reflection.ReflectionRoutes
@@ -44,6 +56,8 @@ fun DeepWorkNavGraph(
     contentPadding: PaddingValues,
     onOpenAccessibilitySettings: () -> Unit,
     onOpenDndPolicyAccess: () -> Unit,
+    onOpenOemGuidanceSettings: () -> Unit,
+    onExportDiagnostics: () -> Unit,
     reflectionSessionId: String? = null,
     onReflectionNavigationHandled: () -> Unit = {},
     activeSessionId: String? = null,
@@ -209,7 +223,59 @@ fun DeepWorkNavGraph(
             )
         }
         composable(route = DeepWorkTab.Profile.route) {
-            EmptyTabDestination()
+            ProfileScreen(
+                viewModel = hiltViewModel<ProfileViewModel>(),
+                onOpenPersonal = { navController.navigate(ProfileRoutes.PERSONAL) },
+                onOpenFocusDefaults = { navController.navigate(ProfileRoutes.FOCUS_DEFAULTS) },
+                onOpenProtection = { navController.navigate(ProfileRoutes.PROTECTION) },
+                onManageApps = { navController.navigate(BlockRoutes.MANAGE_APPS) },
+                onOpenDataAndPrivacy = { navController.navigate(ProfileRoutes.DATA_AND_PRIVACY) },
+            )
+        }
+        composable(route = ProfileRoutes.PERSONAL) {
+            ProfilePersonalScreen(viewModel = hiltViewModel<ProfileViewModel>())
+        }
+        composable(route = ProfileRoutes.FOCUS_DEFAULTS) {
+            ProfileFocusDefaultsScreen(viewModel = hiltViewModel<ProfileViewModel>())
+        }
+        composable(route = ProfileRoutes.PROTECTION) {
+            ProfileProtectionScreen(
+                viewModel = hiltViewModel<ProfileViewModel>(),
+                onOpenAccessibilitySettings = onOpenAccessibilitySettings,
+                onOpenDndAccess = onOpenDndPolicyAccess,
+                onOpenOemGuidance = { navController.navigate(ProfileRoutes.OEM_GUIDANCE) },
+            )
+        }
+        composable(route = ProfileRoutes.DATA_AND_PRIVACY) {
+            ProfileDataAndPrivacyScreen(
+                viewModel = hiltViewModel<ProfileViewModel>(),
+                appVersion = com.deepwork.app.BuildConfig.VERSION_NAME,
+                onExportDiagnostics = onExportDiagnostics,
+                onOpenPrivacy = { navController.navigate(ProfileRoutes.PRIVACY) },
+                onOpenTerms = { navController.navigate(ProfileRoutes.TERMS) },
+                onDataDeleted = navController::navigateToFocusHome,
+            )
+        }
+        composable(route = ProfileRoutes.OEM_GUIDANCE) {
+            val viewModel = hiltViewModel<OemGuidanceViewModel>()
+            val guidance by viewModel.guidance.collectAsState()
+            OemGuidanceScreen(
+                guidance = guidance,
+                onOpenAppSettings = onOpenOemGuidanceSettings,
+                onAcknowledge = navController::popBackStack,
+            )
+        }
+        composable(route = ProfileRoutes.PRIVACY) {
+            ProfileLegalDocumentScreen(
+                title = "Privacy Policy",
+                body = PRIVACY_POLICY_TEXT,
+            )
+        }
+        composable(route = ProfileRoutes.TERMS) {
+            ProfileLegalDocumentScreen(
+                title = "Terms",
+                body = TERMS_TEXT,
+            )
         }
     }
 
@@ -227,6 +293,20 @@ fun DeepWorkNavGraph(
         }
     }
 }
+
+private const val PRIVACY_POLICY_TEXT =
+    "Deep Work keeps your sessions, goals, reflections, saved apps, and diagnostics on this device. " +
+        "It does not use a network connection.\n\n" +
+        "When you enable app blocking, Deep Work only uses Accessibility events to identify the app package " +
+        "that opened. It does not read screen content, messages, notifications, or anything you type.\n\n" +
+        "Diagnostics leave your device only when you choose to export and share them. Deleting data removes " +
+        "local records and settings from Deep Work."
+
+private const val TERMS_TEXT =
+    "Deep Work is focus support, not an unbreakable lock. Device settings, accessibility availability, and " +
+        "Do Not Disturb access can affect what protection is available.\n\n" +
+        "Use Quick Block and Deep Work sessions only for your own device. You remain responsible for your " +
+        "device settings and the choices you make while using the app."
 
 private fun NavHostController.navigateToActiveSession(sessionId: String? = null) {
     navigate(FocusRoutes.activeSession(sessionId)) {

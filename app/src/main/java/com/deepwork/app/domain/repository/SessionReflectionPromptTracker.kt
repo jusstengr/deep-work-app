@@ -11,4 +11,6 @@ interface SessionReflectionPromptTracker {
     fun markSessionCompleted(sessionId: String)
 
     fun consumePrompt(sessionId: String)
+
+    fun clear()
 }

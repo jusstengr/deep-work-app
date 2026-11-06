@@ -203,7 +203,7 @@ capability is scoped to its simplest honest version.
 | 6 | Post-Session Reflection | Goal outcome, distraction count, optional distraction category — ~10 seconds |
 | 7 | Focus History | Chronological session list with goal, duration, status, integrity state. Today / Week / Month / simple custom range. Simple week/month directional comparison only |
 | 8 | Deep Work Streak | Current + longest streak, subtle display only |
-| 9 | Basic Profile & Settings | Name (optional), default duration, default blocked apps, notification preference, daily target (off by default), theme, data view/delete |
+| 9 | Basic Profile & Settings | Name (optional), default duration, default blocked apps, notification preference, theme, data view/delete |
 | 10 | Session Integrity Reporting | Protected / Partially Protected / Protection Unavailable, stored and shown honestly |
 
 **Precondition, not a build item:** the Android technical feasibility
@@ -517,8 +517,7 @@ coins, badges, or leaderboards at any tier.
 
 ### 9.9 Profile & Settings — **[MVP]**
 
-Kept intentionally small: name, optional profile picture, daily focus
-target (**off by default**), theme, default session duration, default
+Kept intentionally small: name, theme, default session duration, default
 goal behavior, default blocked apps, notification protection preference,
 manage blocked apps, Quick Block defaults, view/export data where
 practical, delete data/account, Privacy Policy, Terms, app version.

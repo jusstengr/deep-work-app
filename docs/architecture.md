@@ -321,7 +321,6 @@ Notes:
 | `theme_mode` | enum (DARK default, SYSTEM) | DARK | 9.9/16 |
 | `default_duration_min` | Int | 50 (placeholder — confirm) | 9.9 |
 | `default_goal_behavior` | enum | ask each time | 9.9 |
-| `daily_target_min` | Int? | **null (off)** | 9.9 |
 | `notification_protection_default` | Boolean | false | 9.4/9.9 |
 | `quick_block_default_duration_min` | Int | 60 | 9.3/9.9 |
 | `accessibility_consent_at` | Long? | null | 13 |
@@ -539,7 +538,7 @@ Read-only feature over the queries in Section 7.2. MVP shows: filters (Today/Wee
 
 ### 9.6 Profile & Settings (PRD 9.9)
 
-Name, theme, default duration/goal behavior, daily target (off by default), notification-protection default, Quick Block default duration, manage saved blocklist, permissions & protection status (with repair actions), OEM guidance, view/export data (diagnostics export), delete data, Privacy Policy, Terms, version. Protection status here is the same `HealthSnapshot` used everywhere — one source of truth.
+Name, theme, default duration/goal behavior, notification-protection default, Quick Block default duration, manage saved blocklist, permissions & protection status (with repair actions), OEM guidance, view/export data (diagnostics export), delete data, Privacy Policy, Terms, version. Protection status here is the same `HealthSnapshot` used everywhere — one source of truth.
 
 ---
 
