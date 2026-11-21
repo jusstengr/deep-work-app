@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -45,50 +47,59 @@ fun OemGuidanceScreen(
                     .deepWorkScreenContentPadding(),
         ) {
             DeepWorkScreenHeader(featureName = "DEVICE GUIDANCE")
-            Spacer(modifier = Modifier.height(80.dp))
-            Text(
-                text = "Help Deep Work\nstay available.",
-                style = MaterialTheme.typography.headlineLarge,
-            )
-            Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))
-            Text(
-                text = guidance.summary,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyLarge,
-            )
-            Spacer(modifier = Modifier.height(DeepWorkSpacing.XXLarge))
-            Text(
-                text = "FOR ${guidance.deviceLabel.uppercase()}",
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelMedium,
-            )
-            Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
-            guidance.steps.forEachIndexed { index, step ->
-                Row(
-                    modifier = Modifier.padding(bottom = DeepWorkSpacing.Medium),
-                    horizontalArrangement = Arrangement.spacedBy(DeepWorkSpacing.Medium),
-                    verticalAlignment = Alignment.Top,
-                ) {
-                    Text(
-                        text = "${index + 1}",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.labelMedium,
-                    )
-                    Text(
-                        text = step,
-                        modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
-                }
-            }
-            if (guidance.isGenericFallback) {
+            Column(
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState()),
+            ) {
+                Spacer(modifier = Modifier.height(DeepWorkSpacing.XXLarge))
                 Text(
-                    text = "These are general steps, not a confirmation that your device will keep Deep Work running.",
+                    text = "Help Deep Work\nstay available.",
+                    style = MaterialTheme.typography.headlineLarge,
+                )
+                Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))
+                Text(
+                    text = guidance.summary,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyLarge,
                 )
+                Spacer(modifier = Modifier.height(DeepWorkSpacing.XXLarge))
+                Text(
+                    text = "FOR ${guidance.deviceLabel.uppercase()}",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelMedium,
+                )
+                Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
+                guidance.steps.forEachIndexed { index, step ->
+                    Row(
+                        modifier = Modifier.padding(bottom = DeepWorkSpacing.Medium),
+                        horizontalArrangement = Arrangement.spacedBy(DeepWorkSpacing.Medium),
+                        verticalAlignment = Alignment.Top,
+                    ) {
+                        Text(
+                            text = "${index + 1}",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelMedium,
+                        )
+                        Text(
+                            text = step,
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                    }
+                }
+                if (guidance.isGenericFallback) {
+                    Text(
+                        text =
+                            "These are general steps, not a confirmation that your device will keep " +
+                                "Deep Work running.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                }
+                Spacer(modifier = Modifier.height(DeepWorkSpacing.XLarge))
             }
-            Spacer(modifier = Modifier.weight(1f))
             Button(
                 onClick = onOpenAppSettings,
                 modifier = Modifier.fillMaxWidth().height(56.dp),

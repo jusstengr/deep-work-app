@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -39,18 +41,25 @@ fun InterruptionScreen(
                     .deepWorkScreenContentPadding(),
         ) {
             DeepWorkScreenHeader(featureName = "DEEP WORK")
-            Spacer(modifier = Modifier.height(80.dp))
-            Text(
-                text = content.title,
-                style = MaterialTheme.typography.headlineLarge,
-            )
-            Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))
-            Text(
-                text = content.message,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyLarge,
-            )
-            Spacer(modifier = Modifier.weight(1f))
+            Column(
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState()),
+            ) {
+                Spacer(modifier = Modifier.height(DeepWorkSpacing.XXLarge))
+                Text(
+                    text = content.title,
+                    style = MaterialTheme.typography.headlineLarge,
+                )
+                Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))
+                Text(
+                    text = content.message,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                Spacer(modifier = Modifier.height(DeepWorkSpacing.XLarge))
+            }
             Button(
                 onClick = onAction,
                 modifier = Modifier.fillMaxWidth().height(56.dp),

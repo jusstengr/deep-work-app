@@ -1,11 +1,13 @@
 package com.deepwork.app.feature.quitfriction
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -45,118 +47,128 @@ fun QuitFrictionScreen(
             modifier =
                 Modifier
                     .fillMaxSize()
+                    .imePadding()
                     .deepWorkScreenContentPadding(),
-            verticalArrangement = Arrangement.SpaceBetween,
         ) {
             DeepWorkScreenHeader(
                 featureName = "DEEP WORK",
                 protectionStatus = uiState.headerProtectionStatus?.label,
                 protectionTone = uiState.headerProtectionStatus?.indicatorTone,
             )
-            when {
-                uiState.isLoading -> {
-                    Text(
-                        text = "Preparing your session...",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
-                }
-
-                !uiState.isSessionAvailable -> {
-                    Column {
+            Column(
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
+            ) {
+                Spacer(modifier = Modifier.height(DeepWorkSpacing.XLarge))
+                when {
+                    uiState.isLoading -> {
                         Text(
-                            text = "This session is no longer active.",
-                            style = MaterialTheme.typography.titleLarge,
-                        )
-                        Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
-                        Text(
-                            text = "Return to your Focus screen to begin another session.",
+                            text = "Preparing your session...",
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             style = MaterialTheme.typography.bodyLarge,
                         )
                     }
-                }
 
-                uiState.step == QuitFrictionStep.REASON -> {
-                    Column {
-                        Text(
-                            text = "Before you end this session",
-                            style = MaterialTheme.typography.headlineLarge,
-                        )
-                        Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
-                        Text(
-                            text = "What is making you want to stop?",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
-                        Spacer(modifier = Modifier.height(DeepWorkSpacing.XXLarge))
-                        OutlinedTextField(
-                            value = uiState.quitReason,
-                            onValueChange = onReasonChange,
-                            modifier = Modifier.fillMaxWidth(),
-                            label = { Text("WHY ARE YOU QUITTING?") },
-                            minLines = 3,
-                            maxLines = 3,
-                            colors =
-                                OutlinedTextFieldDefaults.colors(
-                                    focusedBorderColor = White,
-                                    unfocusedBorderColor = Graphite,
-                                    focusedLabelColor = White,
-                                ),
-                        )
+                    !uiState.isSessionAvailable -> {
+                        Column {
+                            Text(
+                                text = "This session is no longer active.",
+                                style = MaterialTheme.typography.titleLarge,
+                            )
+                            Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
+                            Text(
+                                text = "Return to your Focus screen to begin another session.",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodyLarge,
+                            )
+                        }
+                    }
+
+                    uiState.step == QuitFrictionStep.REASON -> {
+                        Column {
+                            Text(
+                                text = "Before you end this session",
+                                style = MaterialTheme.typography.headlineLarge,
+                            )
+                            Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
+                            Text(
+                                text = "What is making you want to stop?",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodyLarge,
+                            )
+                            Spacer(modifier = Modifier.height(DeepWorkSpacing.XXLarge))
+                            OutlinedTextField(
+                                value = uiState.quitReason,
+                                onValueChange = onReasonChange,
+                                modifier = Modifier.fillMaxWidth(),
+                                label = { Text("WHY ARE YOU QUITTING?") },
+                                minLines = 3,
+                                maxLines = 3,
+                                colors =
+                                    OutlinedTextFieldDefaults.colors(
+                                        focusedBorderColor = White,
+                                        unfocusedBorderColor = Graphite,
+                                        focusedLabelColor = White,
+                                    ),
+                            )
+                        }
+                    }
+
+                    uiState.step == QuitFrictionStep.CONFIRMATION -> {
+                        Column {
+                            Text(
+                                text = "Make this a deliberate choice.",
+                                style = MaterialTheme.typography.headlineLarge,
+                            )
+                            Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
+                            Text(
+                                text = "Type the phrase below to continue.",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodyLarge,
+                            )
+                            Spacer(modifier = Modifier.height(DeepWorkSpacing.XXLarge))
+                            Text(
+                                text = QuitFrictionUiState.REQUIRED_PHRASE,
+                                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
+                            )
+                            Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
+                            TypedPhraseField(
+                                value = uiState.confirmationPhrase,
+                                onValueChange = onConfirmationPhraseChange,
+                            )
+                        }
+                    }
+
+                    else -> {
+                        Column {
+                            Text(
+                                text = "Take a minute.",
+                                style = MaterialTheme.typography.headlineLarge,
+                            )
+                            Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
+                            Text(
+                                text = "Your session is still running. You can return to it at any time.",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodyLarge,
+                            )
+                            Spacer(modifier = Modifier.height(DeepWorkSpacing.XXLarge))
+                            Text(
+                                text = formatCountdown(uiState.remainingCountdownSeconds),
+                                style = MaterialTheme.typography.displayLarge,
+                            )
+                            Spacer(modifier = Modifier.height(DeepWorkSpacing.Small))
+                            Text(
+                                text = "QUIT SESSION UNLOCKS WHEN THIS ENDS",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.labelMedium,
+                            )
+                        }
                     }
                 }
-
-                uiState.step == QuitFrictionStep.CONFIRMATION -> {
-                    Column {
-                        Text(
-                            text = "Make this a deliberate choice.",
-                            style = MaterialTheme.typography.headlineLarge,
-                        )
-                        Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
-                        Text(
-                            text = "Type the phrase below to continue.",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
-                        Spacer(modifier = Modifier.height(DeepWorkSpacing.XXLarge))
-                        Text(
-                            text = QuitFrictionUiState.REQUIRED_PHRASE,
-                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
-                        )
-                        Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
-                        TypedPhraseField(
-                            value = uiState.confirmationPhrase,
-                            onValueChange = onConfirmationPhraseChange,
-                        )
-                    }
-                }
-
-                else -> {
-                    Column {
-                        Text(
-                            text = "Take a minute.",
-                            style = MaterialTheme.typography.headlineLarge,
-                        )
-                        Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
-                        Text(
-                            text = "Your session is still running. You can return to it at any time.",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
-                        Spacer(modifier = Modifier.height(DeepWorkSpacing.XXLarge))
-                        Text(
-                            text = formatCountdown(uiState.remainingCountdownSeconds),
-                            style = MaterialTheme.typography.displayLarge,
-                        )
-                        Spacer(modifier = Modifier.height(DeepWorkSpacing.Small))
-                        Text(
-                            text = "QUIT SESSION UNLOCKS WHEN THIS ENDS",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.labelMedium,
-                        )
-                    }
-                }
+                Spacer(modifier = Modifier.height(DeepWorkSpacing.XLarge))
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 uiState.errorMessage?.let { message ->

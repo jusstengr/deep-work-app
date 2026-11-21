@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -32,13 +34,20 @@ fun AccessibilityConsentScreen(
                     .deepWorkScreenContentPadding(),
         ) {
             DeepWorkScreenHeader(featureName = "DEEP WORK")
-            Spacer(modifier = Modifier.height(80.dp))
-            when (uiState.stage) {
-                AccessibilityConsentStage.VERIFYING -> VerifyingContent()
-                AccessibilityConsentStage.AVAILABLE -> AvailableContent()
-                AccessibilityConsentStage.UNAVAILABLE -> UnavailableContent(uiState.unavailableReason)
+            Column(
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState()),
+            ) {
+                Spacer(modifier = Modifier.height(32.dp))
+                when (uiState.stage) {
+                    AccessibilityConsentStage.VERIFYING -> VerifyingContent()
+                    AccessibilityConsentStage.AVAILABLE -> AvailableContent()
+                    AccessibilityConsentStage.UNAVAILABLE -> UnavailableContent(uiState.unavailableReason)
+                }
+                Spacer(modifier = Modifier.height(32.dp))
             }
-            Spacer(modifier = Modifier.weight(1f))
             when (uiState.stage) {
                 AccessibilityConsentStage.VERIFYING -> Unit
                 AccessibilityConsentStage.AVAILABLE ->
