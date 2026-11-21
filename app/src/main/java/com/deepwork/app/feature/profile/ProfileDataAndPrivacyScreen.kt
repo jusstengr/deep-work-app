@@ -26,8 +26,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.deepwork.app.core.ui.components.DeepWorkScreenHeader
+import com.deepwork.app.core.ui.components.TypedPhraseField
 import com.deepwork.app.core.ui.components.deepWorkScreenContentPadding
 import com.deepwork.app.core.ui.theme.DeepWorkSpacing
+import com.deepwork.app.core.ui.theme.MutedGray
 import com.deepwork.app.core.ui.theme.NearBlack
 import com.deepwork.app.core.ui.theme.ProtectionRed
 
@@ -42,6 +44,11 @@ fun ProfileDataAndPrivacyScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     var showDeleteConfirmation by rememberSaveable { mutableStateOf(false) }
+    var deleteConfirmationPhrase by rememberSaveable { mutableStateOf("") }
+    val dismissDeleteConfirmation = {
+        showDeleteConfirmation = false
+        deleteConfirmationPhrase = ""
+    }
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -109,7 +116,10 @@ fun ProfileDataAndPrivacyScreen(
                 icon = Icons.Outlined.DeleteOutline,
                 title = "Delete all data",
                 subtitle = "Remove your sessions, apps, diagnostics, and settings from this device",
-                onClick = { showDeleteConfirmation = true },
+                onClick = {
+                    deleteConfirmationPhrase = ""
+                    showDeleteConfirmation = true
+                },
             )
             Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))
             Text(
@@ -122,31 +132,48 @@ fun ProfileDataAndPrivacyScreen(
 
     if (showDeleteConfirmation) {
         AlertDialog(
-            onDismissRequest = { showDeleteConfirmation = false },
+            onDismissRequest = dismissDeleteConfirmation,
             title = { Text("Delete all local data?") },
             text = {
-                Text(
-                    "This removes your sessions, reflections, saved apps, diagnostics, and settings. " +
-                        "Any active focus protection will stop.",
-                )
+                Column {
+                    Text(
+                        "This removes your sessions, reflections, saved apps, diagnostics, and settings. " +
+                            "Any active focus protection will stop.",
+                    )
+                    Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
+                    Text(
+                        text = "Type DELETE to continue.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                    Spacer(modifier = Modifier.height(DeepWorkSpacing.Small))
+                    TypedPhraseField(
+                        value = deleteConfirmationPhrase,
+                        onValueChange = { deleteConfirmationPhrase = it },
+                        unfocusedBorderColor = MutedGray,
+                    )
+                }
             },
             confirmButton = {
                 Button(
-                    enabled = !uiState.isDeletingData,
+                    enabled =
+                        deleteConfirmationPhrase == DELETE_CONFIRMATION_PHRASE && !uiState.isDeletingData,
                     onClick = {
-                        showDeleteConfirmation = false
+                        dismissDeleteConfirmation()
                         viewModel.deleteAllData(onDataDeleted)
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = ProtectionRed),
                 ) {
-                    Text(if (uiState.isDeletingData) "DELETING" else "DELETE")
+                    Text(if (uiState.isDeletingData) "DELETING" else "DELETE ALL DATA")
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteConfirmation = false }) {
+                TextButton(onClick = dismissDeleteConfirmation) {
                     Text("CANCEL")
                 }
             },
         )
     }
 }
+
+private const val DELETE_CONFIRMATION_PHRASE = "DELETE"

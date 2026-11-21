@@ -1,6 +1,5 @@
 package com.deepwork.app.feature.focus
 
-import com.deepwork.app.domain.model.HealthSnapshot
 import com.deepwork.app.domain.model.InstalledApp
 import com.deepwork.app.domain.usecase.ProtectionPrecondition
 
@@ -12,7 +11,6 @@ data class SessionSetupUiState(
     val savedBlockPackageNames: Set<String> = emptySet(),
     val selectedBlockedPackages: Set<String> = emptySet(),
     val notificationProtectionEnabled: Boolean = false,
-    val appBlockingHealth: HealthSnapshot? = null,
     val unavailablePreconditions: List<ProtectionPrecondition> = emptyList(),
     val startError: String? = null,
     val isStarting: Boolean = false,

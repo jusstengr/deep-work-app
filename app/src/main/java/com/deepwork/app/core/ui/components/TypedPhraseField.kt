@@ -3,14 +3,17 @@ package com.deepwork.app.core.ui.components
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalTextToolbar
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import com.deepwork.app.core.ui.theme.Graphite
 
 @Composable
 fun TypedPhraseField(
     value: String,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
+    unfocusedBorderColor: Color = Graphite,
 ) {
     CompositionLocalProvider(LocalTextToolbar provides NoPasteTextToolbar) {
         CompactTextField(
@@ -23,6 +26,7 @@ fun TypedPhraseField(
             modifier = modifier,
             placeholder = "CONFIRMATION PHRASE",
             capitalization = KeyboardCapitalization.Characters,
+            unfocusedBorderColor = unfocusedBorderColor,
         )
     }
 }

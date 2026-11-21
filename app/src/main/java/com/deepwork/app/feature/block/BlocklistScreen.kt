@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.deepwork.app.core.ui.components.CompactTextField
 import com.deepwork.app.core.ui.components.DeepWorkScreenHeader
+import com.deepwork.app.core.ui.components.InstalledAppIcon
 import com.deepwork.app.core.ui.components.deepWorkScreenContentPadding
 import com.deepwork.app.core.ui.theme.DeepWorkSpacing
 import com.deepwork.app.core.ui.theme.Graphite
@@ -66,12 +67,6 @@ fun BlocklistScreen(
                     Text(
                         text = "Choose apps to block",
                         style = MaterialTheme.typography.titleLarge,
-                    )
-                    Spacer(modifier = Modifier.height(DeepWorkSpacing.Small))
-                    Text(
-                        text = "Saved apps are ready for Deep Work and Quick Block.",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyLarge,
                     )
                     Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))
                     CompactTextField(
@@ -133,6 +128,7 @@ fun BlocklistScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(DeepWorkSpacing.Medium),
                             ) {
+                                InstalledAppIcon(packageName = app.packageName)
                                 Text(
                                     text = app.label,
                                     modifier = Modifier.weight(1f),

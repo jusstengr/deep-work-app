@@ -50,13 +50,7 @@ class SessionSetupViewModel
             viewModelScope.launch {
                 blocklistRepository.observeSavedBlockApps().collect(::updateSavedBlockApps)
             }
-            viewModelScope.launch {
-                permissionStateObserver.appBlockingHealth.collect { health ->
-                    state.update { current -> current.copy(appBlockingHealth = health) }
-                }
-            }
             loadInstalledApps()
-            refreshPlatformState()
         }
 
         fun updateGoal(value: String) {
@@ -162,11 +156,6 @@ class SessionSetupViewModel
             state.update { current -> current.copy(unavailablePreconditions = emptyList()) }
         }
 
-        fun onSystemSettingsReturned() {
-            refreshPlatformState()
-            dismissUnavailableProtection()
-        }
-
         private fun applyDefaultsIfNeeded(settings: com.deepwork.app.domain.model.Settings) {
             state.update { current ->
                 if (current.hasAppliedDefaults) {
@@ -219,12 +208,6 @@ class SessionSetupViewModel
                 } catch (_: Exception) {
                     state.update { current -> current.copy(startError = "Apps could not be loaded.") }
                 }
-            }
-        }
-
-        private fun refreshPlatformState() {
-            viewModelScope.launch {
-                permissionStateObserver.refresh()
             }
         }
 

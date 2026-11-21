@@ -51,8 +51,13 @@ fun ProfileScreen(
             uiState.appBlockingHealth?.health != ProtectionHealth.ACTIVE ->
                 "App blocking needs attention"
 
-            !uiState.dndAccessGranted -> "Do Not Disturb needs access"
-            else -> "App blocking and Do Not Disturb are ready"
+            uiState.settings.notificationProtectionDefault && !uiState.dndAccessGranted ->
+                "Do Not Disturb needs access"
+
+            uiState.settings.notificationProtectionDefault ->
+                "App blocking and Do Not Disturb are ready"
+
+            else -> "App blocking is ready"
         }
 
     Surface(
@@ -101,7 +106,7 @@ fun ProfileScreen(
             ProfileSettingsRow(
                 icon = Icons.Outlined.Tune,
                 title = "Focus defaults",
-                subtitle = "Sessions, targets, and Do Not Disturb",
+                subtitle = "Deep Work, Quick Block, and Do Not Disturb",
                 onClick = onOpenFocusDefaults,
             )
             ProfileSettingsRow(

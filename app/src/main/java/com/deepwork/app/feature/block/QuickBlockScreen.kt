@@ -59,12 +59,15 @@ fun QuickBlockScreen(
     val customDurationBringIntoViewRequester = remember { BringIntoViewRequester() }
     var shouldFocusCustomDuration by rememberSaveable { mutableStateOf(false) }
     val hasActiveQuickBlock = uiState.activeQuickBlocks.isNotEmpty()
+    val hasSelectedApps = uiState.selectedPackageNames.isNotEmpty()
     val isBlockingReady = uiState.appBlockingHealth?.health == ProtectionHealth.ACTIVE
     val status =
         when {
             hasActiveQuickBlock && isBlockingReady -> "BLOCKING ACTIVE"
-            isBlockingReady -> "BLOCKING READY"
-            else -> "CHECK PROTECTION"
+            hasActiveQuickBlock -> "CHECK PROTECTION"
+            hasSelectedApps && isBlockingReady -> "BLOCKING READY"
+            hasSelectedApps -> "CHECK PROTECTION"
+            else -> null
         }
 
     LaunchedEffect(viewModel) {
@@ -90,7 +93,9 @@ fun QuickBlockScreen(
                 featureName = "QUICK BLOCK",
                 protectionStatus = status,
                 protectionTone =
-                    if (isBlockingReady) {
+                    if (status == null) {
+                        null
+                    } else if (isBlockingReady) {
                         ProtectionIndicatorTone.PROTECTED
                     } else {
                         ProtectionIndicatorTone.UNPROTECTED

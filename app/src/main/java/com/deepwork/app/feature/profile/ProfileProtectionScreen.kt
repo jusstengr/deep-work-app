@@ -25,6 +25,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -33,6 +34,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.deepwork.app.core.ui.components.DeepWorkScreenHeader
 import com.deepwork.app.core.ui.components.deepWorkScreenContentPadding
 import com.deepwork.app.core.ui.theme.DeepWorkSpacing
+import com.deepwork.app.core.ui.theme.MutedGray
 import com.deepwork.app.core.ui.theme.NearBlack
 import com.deepwork.app.core.ui.theme.ProtectionGreen
 import com.deepwork.app.core.ui.theme.ProtectionRed
@@ -98,9 +100,11 @@ fun ProfileProtectionScreen(
                     if (uiState.dndAccessGranted) {
                         "Permission ready for sessions that use Do Not Disturb."
                     } else {
-                        "Allow access before Deep Work can silence notifications."
+                        "Optional. Allow access to silence notifications in sessions that use Do Not Disturb."
                     },
                 available = uiState.dndAccessGranted,
+                unavailableStatusLabel = "OPTIONAL",
+                unavailableStatusColor = MutedGray,
                 actionLabel = "OPEN DO NOT DISTURB ACCESS",
                 onAction = onOpenDndAccess,
             )
@@ -121,6 +125,8 @@ private fun ProfileProtectionStatusRow(
     title: String,
     detail: String,
     available: Boolean,
+    unavailableStatusLabel: String = "NEEDS ACCESS",
+    unavailableStatusColor: Color = ProtectionRed,
     actionLabel: String,
     onAction: () -> Unit,
 ) {
@@ -140,8 +146,8 @@ private fun ProfileProtectionStatusRow(
                 style = MaterialTheme.typography.labelMedium,
             )
             Text(
-                text = if (available) "READY" else "NEEDS ACCESS",
-                color = if (available) ProtectionGreen else ProtectionRed,
+                text = if (available) "READY" else unavailableStatusLabel,
+                color = if (available) ProtectionGreen else unavailableStatusColor,
                 style = MaterialTheme.typography.labelMedium,
             )
         }

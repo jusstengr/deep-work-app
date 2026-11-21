@@ -40,7 +40,6 @@ import com.deepwork.app.core.ui.components.CompactTextField
 import com.deepwork.app.core.ui.components.CompactToggle
 import com.deepwork.app.core.ui.components.DeepWorkScreenHeader
 import com.deepwork.app.core.ui.components.ManageAppsButton
-import com.deepwork.app.core.ui.components.ProtectionIndicatorTone
 import com.deepwork.app.core.ui.components.ProtectionPreconditionDialog
 import com.deepwork.app.core.ui.components.SelectableAppList
 import com.deepwork.app.core.ui.components.SlideToConfirm
@@ -51,7 +50,6 @@ import com.deepwork.app.core.ui.theme.Graphite
 import com.deepwork.app.core.ui.theme.MutedGray
 import com.deepwork.app.core.ui.theme.NearBlack
 import com.deepwork.app.core.ui.theme.White
-import com.deepwork.app.domain.model.ProtectionHealth
 import kotlinx.coroutines.flow.collect
 
 @Composable
@@ -88,18 +86,7 @@ fun SessionSetupScreen(
                     .verticalScroll(scrollState)
                     .deepWorkScreenContentPadding(),
         ) {
-            val isProtectionReady =
-                uiState.appBlockingHealth?.health == ProtectionHealth.ACTIVE
-            DeepWorkScreenHeader(
-                featureName = "DEEP WORK",
-                protectionStatus = if (isProtectionReady) "PROTECTION READY" else "CHECK PROTECTION",
-                protectionTone =
-                    if (isProtectionReady) {
-                        ProtectionIndicatorTone.PROTECTED
-                    } else {
-                        ProtectionIndicatorTone.UNPROTECTED
-                    },
-            )
+            DeepWorkScreenHeader(featureName = "DEEP WORK")
             Spacer(modifier = Modifier.height(DeepWorkSpacing.XLarge))
             Text(
                 text = "What deserves your attention?",

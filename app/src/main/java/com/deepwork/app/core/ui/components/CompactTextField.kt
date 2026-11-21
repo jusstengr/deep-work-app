@@ -18,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -38,6 +39,7 @@ fun CompactTextField(
     textFieldModifier: Modifier = Modifier,
     keyboardType: KeyboardType = KeyboardType.Text,
     capitalization: KeyboardCapitalization = KeyboardCapitalization.None,
+    unfocusedBorderColor: Color = Graphite,
     trailingText: String? = null,
     onDone: (() -> Unit)? = null,
 ) {
@@ -52,7 +54,7 @@ fun CompactTextField(
                 .height(48.dp)
                 .border(
                     width = 1.dp,
-                    color = if (isFocused) White else Graphite,
+                    color = if (isFocused) White else unfocusedBorderColor,
                     shape = MaterialTheme.shapes.small,
                 ).padding(horizontal = DeepWorkSpacing.Medium),
         contentAlignment = Alignment.CenterStart,

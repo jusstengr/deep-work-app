@@ -45,6 +45,7 @@ fun SelectableAppList(
                     horizontalArrangement = Arrangement.spacedBy(DeepWorkSpacing.Medium),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    InstalledAppIcon(packageName = app.packageName)
                     Text(
                         text = app.label,
                         modifier = Modifier.weight(1f),
