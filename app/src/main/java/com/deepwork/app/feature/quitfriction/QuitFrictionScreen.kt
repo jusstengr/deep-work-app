@@ -104,7 +104,7 @@ fun QuitFrictionScreen(
                                 value = uiState.quitReason,
                                 onValueChange = onReasonChange,
                                 modifier = Modifier.fillMaxWidth(),
-                                label = { Text("WHY ARE YOU QUITTING?") },
+                                label = { Text("Why are you quitting?") },
                                 minLines = 3,
                                 maxLines = 3,
                                 colors =
@@ -161,7 +161,7 @@ fun QuitFrictionScreen(
                             )
                             Spacer(modifier = Modifier.height(DeepWorkSpacing.Small))
                             Text(
-                                text = "QUIT SESSION UNLOCKS WHEN THIS ENDS",
+                                text = "Quit session unlocks when this ends",
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 style = MaterialTheme.typography.labelMedium,
                             )
@@ -192,7 +192,7 @@ fun QuitFrictionScreen(
                                     contentColor = MaterialTheme.colorScheme.onPrimary,
                                 ),
                         ) {
-                            Text("CONTINUE", style = MaterialTheme.typography.labelMedium)
+                            Text("Continue", style = MaterialTheme.typography.labelMedium)
                         }
 
                     QuitFrictionStep.CONFIRMATION ->
@@ -207,7 +207,7 @@ fun QuitFrictionScreen(
                                     contentColor = MaterialTheme.colorScheme.onPrimary,
                                 ),
                         ) {
-                            Text("CONTINUE", style = MaterialTheme.typography.labelMedium)
+                            Text("Continue", style = MaterialTheme.typography.labelMedium)
                         }
 
                     QuitFrictionStep.COUNTDOWN ->
@@ -223,7 +223,7 @@ fun QuitFrictionScreen(
                                 ),
                         ) {
                             Text(
-                                text = if (uiState.isQuitting) "ENDING SESSION" else "QUIT SESSION",
+                                text = if (uiState.isQuitting) "Ending session" else "Quit session",
                                 style = MaterialTheme.typography.labelMedium,
                             )
                         }
@@ -234,7 +234,7 @@ fun QuitFrictionScreen(
                     modifier = Modifier.fillMaxWidth().height(56.dp),
                     shape = MaterialTheme.shapes.small,
                 ) {
-                    Text("GO BACK TO MY SESSION", style = MaterialTheme.typography.labelMedium)
+                    Text("Go back to my session", style = MaterialTheme.typography.labelMedium)
                 }
             }
         }

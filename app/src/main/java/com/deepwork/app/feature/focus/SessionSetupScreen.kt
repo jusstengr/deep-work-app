@@ -97,7 +97,7 @@ fun SessionSetupScreen(
                 value = uiState.goal,
                 onValueChange = viewModel::updateGoal,
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("GOAL") },
+                label = { Text("Goal") },
                 placeholder = { Text("Write the outcome you want.") },
                 minLines = 2,
                 maxLines = 2,
@@ -158,7 +158,7 @@ fun SessionSetupScreen(
                 CompactTextField(
                     value = uiState.customDurationMinutes,
                     onValueChange = viewModel::updateCustomDuration,
-                    placeholder = "CUSTOM MINUTES",
+                    placeholder = "Custom minutes",
                     textFieldModifier =
                         Modifier
                             .bringIntoViewRequester(customDurationBringIntoViewRequester)
@@ -208,7 +208,7 @@ fun SessionSetupScreen(
                             ),
                     ) {
                         Text(
-                            text = "ADD APPS",
+                            text = "Add apps",
                             style = MaterialTheme.typography.labelMedium,
                         )
                     }
@@ -258,7 +258,7 @@ fun SessionSetupScreen(
                 Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
             }
             SlideToConfirm(
-                label = if (uiState.isStarting) "STARTING SESSION" else "SLIDE TO START",
+                label = if (uiState.isStarting) "Starting session" else "Slide to start",
                 onConfirmed = viewModel::startSession,
                 enabled = !uiState.isStarting,
             )

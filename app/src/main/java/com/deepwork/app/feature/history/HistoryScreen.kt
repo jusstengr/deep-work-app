@@ -216,7 +216,7 @@ private fun HistoryFilterRow(
                             shape = MaterialTheme.shapes.small,
                             contentPadding = FILTER_BUTTON_PADDING,
                         ) {
-                            Text(filter.label.uppercase(), style = MaterialTheme.typography.labelMedium)
+                            Text(filter.label, style = MaterialTheme.typography.labelMedium)
                         }
                     } else {
                         OutlinedButton(
@@ -226,7 +226,7 @@ private fun HistoryFilterRow(
                             border = BorderStroke(1.dp, Graphite),
                             contentPadding = FILTER_BUTTON_PADDING,
                         ) {
-                            Text(filter.label.uppercase(), style = MaterialTheme.typography.labelMedium)
+                            Text(filter.label, style = MaterialTheme.typography.labelMedium)
                         }
                     }
                 }
@@ -263,7 +263,7 @@ private fun HistoryCustomRangeDialog(
         ) {
             Column(modifier = Modifier.padding(DeepWorkSpacing.Large)) {
                 Text(
-                    text = "SELECT DATE RANGE",
+                    text = "Select date range",
                     style = MaterialTheme.typography.labelMedium,
                 )
                 Spacer(modifier = Modifier.height(DeepWorkSpacing.Small))
@@ -351,14 +351,14 @@ private fun HistoryCustomRangeDialog(
                         modifier = Modifier.weight(1f).height(48.dp),
                         shape = MaterialTheme.shapes.small,
                     ) {
-                        Text("CANCEL", style = MaterialTheme.typography.labelMedium)
+                        Text("Cancel", style = MaterialTheme.typography.labelMedium)
                     }
                     Button(
                         onClick = { onRangeSelected(selectedStartDate, selectedEndDate) },
                         modifier = Modifier.weight(1f).height(48.dp),
                         shape = MaterialTheme.shapes.small,
                     ) {
-                        Text("APPLY", style = MaterialTheme.typography.labelMedium)
+                        Text("Apply", style = MaterialTheme.typography.labelMedium)
                     }
                 }
             }
@@ -700,7 +700,7 @@ private fun YearMonth.monthOffsetFrom(firstMonth: YearMonth): Int =
 private fun YearMonth.monthCountThrough(lastMonth: YearMonth): Int = lastMonth.monthOffsetFrom(this) + 1
 
 private fun LocalDate.rangeLabel(endDate: LocalDate): String =
-    "${format(RANGE_DATE_FORMATTER)} - ${endDate.format(RANGE_DATE_FORMATTER)}".uppercase()
+    "${format(RANGE_DATE_FORMATTER)} - ${endDate.format(RANGE_DATE_FORMATTER)}"
 
 private fun comparisonColor(direction: HistoryComparisonDirection): Color =
     when (direction) {

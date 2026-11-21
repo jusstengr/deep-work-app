@@ -65,7 +65,7 @@ fun ProfilePersonalScreen(viewModel: ProfileViewModel) {
             Spacer(modifier = Modifier.height(DeepWorkSpacing.XLarge))
             ProfileLabeledField(
                 icon = Icons.Outlined.Person,
-                label = "YOUR NAME",
+                label = "Your name",
                 value = nameInput,
                 placeholder = "Optional",
                 onValueChange = { nameInput = it },
@@ -85,14 +85,14 @@ fun ProfilePersonalScreen(viewModel: ProfileViewModel) {
                 horizontalArrangement = Arrangement.spacedBy(DeepWorkSpacing.Small),
             ) {
                 ProfileThemeButton(
-                    label = "DARK",
+                    label = "Dark",
                     selected = settings.themeMode == ThemeMode.DARK,
                     onClick = { viewModel.updateTheme(ThemeMode.DARK) },
                     modifier = Modifier.weight(1f),
                     icon = Icons.Outlined.DarkMode,
                 )
                 ProfileThemeButton(
-                    label = "SYSTEM",
+                    label = "System",
                     selected = settings.themeMode == ThemeMode.SYSTEM,
                     onClick = { viewModel.updateTheme(ThemeMode.SYSTEM) },
                     modifier = Modifier.weight(1f),

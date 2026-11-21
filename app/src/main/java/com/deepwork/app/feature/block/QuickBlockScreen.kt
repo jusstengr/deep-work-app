@@ -193,7 +193,7 @@ fun QuickBlockScreen(
                 CompactTextField(
                     value = uiState.customDurationMinutes,
                     onValueChange = viewModel::updateCustomDuration,
-                    placeholder = "CUSTOM MINUTES",
+                    placeholder = "Custom minutes",
                     textFieldModifier =
                         Modifier
                             .bringIntoViewRequester(customDurationBringIntoViewRequester)
@@ -224,7 +224,7 @@ fun QuickBlockScreen(
                 Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
             }
             SlideToConfirm(
-                label = if (uiState.isStarting) "STARTING QUICK BLOCK" else "SLIDE TO BLOCK",
+                label = if (uiState.isStarting) "Starting Quick Block" else "Slide to block",
                 onConfirmed = viewModel::startQuickBlock,
                 enabled =
                     !uiState.isStarting &&

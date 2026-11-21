@@ -78,7 +78,7 @@ fun FocusHomeScreen(
                     ),
             ) {
                 Text(
-                    text = "START DEEP WORK",
+                    text = "Start Deep Work",
                     style = MaterialTheme.typography.labelMedium,
                 )
             }

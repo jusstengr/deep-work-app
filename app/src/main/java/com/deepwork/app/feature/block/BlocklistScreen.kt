@@ -72,7 +72,7 @@ fun BlocklistScreen(
                     CompactTextField(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
-                        placeholder = "SEARCH APPS",
+                        placeholder = "Search apps",
                     )
                     Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
                 }
@@ -163,7 +163,7 @@ fun BlocklistScreen(
                     ),
             ) {
                 Text(
-                    text = "DONE (${uiState.savedPackageNames.size})",
+                    text = "Done (${uiState.savedPackageNames.size})",
                     style = MaterialTheme.typography.labelMedium,
                 )
             }

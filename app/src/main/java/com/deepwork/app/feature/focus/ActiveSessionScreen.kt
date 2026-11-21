@@ -105,17 +105,10 @@ fun ActiveSessionScreen(
                         ),
                 ) {
                     Text(
-                        text = "END SESSION",
+                        text = "End session",
                         style = MaterialTheme.typography.labelMedium,
                     )
                 }
-                Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
-                Text(
-                    text = "Ending early takes a few deliberate steps.",
-                    modifier = Modifier.fillMaxWidth(),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyLarge,
-                )
             }
         }
     }

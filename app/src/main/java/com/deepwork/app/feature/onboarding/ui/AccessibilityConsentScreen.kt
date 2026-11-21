@@ -52,13 +52,13 @@ fun AccessibilityConsentScreen(
                 AccessibilityConsentStage.VERIFYING -> Unit
                 AccessibilityConsentStage.AVAILABLE ->
                     PrimaryActionButton(
-                        text = "DONE",
+                        text = "Done",
                         onClick = onDone,
                     )
 
                 AccessibilityConsentStage.UNAVAILABLE -> {
                     PrimaryActionButton(
-                        text = "OPEN ACCESSIBILITY SETTINGS",
+                        text = "Open accessibility settings",
                         onClick = onContinueToSettings,
                     )
                     TextButton(

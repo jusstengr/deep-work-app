@@ -26,6 +26,6 @@ fun ManageAppsButton(
         border = BorderStroke(1.dp, MutedGray),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = White),
     ) {
-        Text("MANAGE APPS", style = MaterialTheme.typography.labelMedium)
+        Text("Manage apps", style = MaterialTheme.typography.labelMedium)
     }
 }

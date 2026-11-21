@@ -111,7 +111,7 @@ fun OemGuidanceScreen(
                     ),
             ) {
                 Text(
-                    text = "OPEN DEEP WORK SETTINGS",
+                    text = "Open Deep Work settings",
                     style = MaterialTheme.typography.labelMedium,
                 )
             }

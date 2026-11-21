@@ -68,7 +68,7 @@ fun ProfileFocusDefaultsScreen(viewModel: ProfileViewModel) {
             Spacer(modifier = Modifier.height(DeepWorkSpacing.XLarge))
             ProfileNumberField(
                 icon = Icons.Outlined.Timer,
-                label = "DEFAULT DEEP WORK MINUTES",
+                label = "Default Deep Work minutes",
                 value = defaultDurationInput,
                 onValueChange = { value ->
                     defaultDurationInput = value.filter(Char::isDigit).take(MAX_DURATION_DIGITS)
@@ -78,7 +78,7 @@ fun ProfileFocusDefaultsScreen(viewModel: ProfileViewModel) {
             Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))
             ProfileNumberField(
                 icon = Icons.Outlined.Bolt,
-                label = "DEFAULT QUICK BLOCK MINUTES",
+                label = "Default Quick Block minutes",
                 value = quickBlockDurationInput,
                 onValueChange = { value ->
                     quickBlockDurationInput = value.filter(Char::isDigit).take(MAX_DURATION_DIGITS)
@@ -92,7 +92,7 @@ fun ProfileFocusDefaultsScreen(viewModel: ProfileViewModel) {
             Spacer(modifier = Modifier.height(DeepWorkSpacing.XXLarge))
             ProfileToggleRow(
                 icon = Icons.Outlined.DoNotDisturbOn,
-                title = "DO NOT DISTURB BY DEFAULT",
+                title = "Do Not Disturb by default",
                 subtitle = "Use your phone's Do Not Disturb preferences for new sessions.",
                 checked = settings.notificationProtectionDefault,
                 onCheckedChange = viewModel::updateNotificationProtectionDefault,
@@ -127,7 +127,7 @@ private fun ProfileNumberField(
                 onValueChange = onValueChange,
                 placeholder = label,
                 keyboardType = KeyboardType.Number,
-                trailingText = "MIN",
+                trailingText = "min",
             )
         }
     }

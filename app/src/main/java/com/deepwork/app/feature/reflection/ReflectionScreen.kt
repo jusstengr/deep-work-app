@@ -106,7 +106,7 @@ fun ReflectionScreen(
                                 contentColor = MaterialTheme.colorScheme.onPrimary,
                             ),
                     ) {
-                        Text("BACK TO FOCUS", style = MaterialTheme.typography.labelMedium)
+                        Text("Back to Focus", style = MaterialTheme.typography.labelMedium)
                     }
                 }
 
@@ -147,9 +147,9 @@ fun ReflectionScreen(
                                         Text(
                                             text =
                                                 when (outcome) {
-                                                    GoalOutcome.ACCOMPLISHED -> "YES"
-                                                    GoalOutcome.PARTIAL -> "PARTLY"
-                                                    GoalOutcome.NOT_ACCOMPLISHED -> "NO"
+                                                    GoalOutcome.ACCOMPLISHED -> "Yes"
+                                                    GoalOutcome.PARTIAL -> "Partly"
+                                                    GoalOutcome.NOT_ACCOMPLISHED -> "No"
                                                 },
                                             style = MaterialTheme.typography.labelMedium,
                                         )
@@ -163,9 +163,9 @@ fun ReflectionScreen(
                                         Text(
                                             text =
                                                 when (outcome) {
-                                                    GoalOutcome.ACCOMPLISHED -> "YES"
-                                                    GoalOutcome.PARTIAL -> "PARTLY"
-                                                    GoalOutcome.NOT_ACCOMPLISHED -> "NO"
+                                                    GoalOutcome.ACCOMPLISHED -> "Yes"
+                                                    GoalOutcome.PARTIAL -> "Partly"
+                                                    GoalOutcome.NOT_ACCOMPLISHED -> "No"
                                                 },
                                             style = MaterialTheme.typography.labelMedium,
                                         )
@@ -217,7 +217,7 @@ fun ReflectionScreen(
                         }
                         Spacer(modifier = Modifier.height(DeepWorkSpacing.XLarge))
                         Text(
-                            text = "WHAT PULLED YOU AWAY? (OPTIONAL)",
+                            text = "What pulled you away? (optional)",
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             style = MaterialTheme.typography.labelMedium,
                         )
@@ -277,7 +277,7 @@ fun ReflectionScreen(
                                         .fillMaxWidth()
                                         .bringIntoViewRequester(otherInputBringIntoViewRequester)
                                         .focusRequester(otherInputFocusRequester),
-                                label = { Text("WHAT ELSE?") },
+                                label = { Text("What else?") },
                                 singleLine = true,
                                 colors =
                                     OutlinedTextFieldDefaults.colors(
@@ -309,7 +309,7 @@ fun ReflectionScreen(
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Text(
-                            text = if (uiState.isRePrompt) "DISMISS" else "SKIP FOR NOW",
+                            text = if (uiState.isRePrompt) "Dismiss" else "Skip for now",
                             style = MaterialTheme.typography.labelMedium,
                         )
                     }
@@ -326,7 +326,7 @@ fun ReflectionScreen(
                             ),
                     ) {
                         Text(
-                            text = if (uiState.isSaving) "SAVING" else "SAVE REFLECTION",
+                            text = if (uiState.isSaving) "Saving" else "Save reflection",
                             style = MaterialTheme.typography.labelMedium,
                         )
                     }

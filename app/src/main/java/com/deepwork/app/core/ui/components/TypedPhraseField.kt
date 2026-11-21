@@ -24,7 +24,7 @@ fun TypedPhraseField(
                 }
             },
             modifier = modifier,
-            placeholder = "CONFIRMATION PHRASE",
+            placeholder = "Confirmation phrase",
             capitalization = KeyboardCapitalization.Characters,
             unfocusedBorderColor = unfocusedBorderColor,
         )

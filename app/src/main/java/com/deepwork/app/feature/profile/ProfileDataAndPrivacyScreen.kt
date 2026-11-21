@@ -164,12 +164,12 @@ fun ProfileDataAndPrivacyScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = ProtectionRed),
                 ) {
-                    Text(if (uiState.isDeletingData) "DELETING" else "DELETE ALL DATA")
+                    Text(if (uiState.isDeletingData) "Deleting" else "Delete all data")
                 }
             },
             dismissButton = {
                 TextButton(onClick = dismissDeleteConfirmation) {
-                    Text("CANCEL")
+                    Text("Cancel")
                 }
             },
         )

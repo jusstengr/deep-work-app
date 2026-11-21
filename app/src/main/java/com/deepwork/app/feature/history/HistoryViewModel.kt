@@ -137,19 +137,19 @@ class HistoryViewModel
             return when {
                 currentFocusedDurationMs > previousFocusedDurationMs ->
                     HistoryComparison(
-                        label = "MORE FOCUSED TIME THAN $periodName",
+                        label = "More focused time than $periodName",
                         direction = HistoryComparisonDirection.UP,
                     )
 
                 currentFocusedDurationMs < previousFocusedDurationMs ->
                     HistoryComparison(
-                        label = "LESS FOCUSED TIME THAN $periodName",
+                        label = "Less focused time than $periodName",
                         direction = HistoryComparisonDirection.DOWN,
                     )
 
                 else ->
                     HistoryComparison(
-                        label = "SAME FOCUSED TIME AS $periodName",
+                        label = "Same focused time as $periodName",
                         direction = HistoryComparisonDirection.SAME,
                     )
             }
@@ -162,12 +162,12 @@ class HistoryViewModel
                 HistoryFilter.MONTH -> "THIS MONTH"
                 HistoryFilter.CUSTOM ->
                     if (range.startDate == range.endDate) {
-                        range.startDate.format(DATE_FORMATTER).uppercase()
+                        range.startDate.format(DATE_FORMATTER)
                     } else {
                         (
                             "${range.startDate.format(DATE_FORMATTER)} - " +
                                 range.endDate.format(DATE_FORMATTER)
-                        ).uppercase()
+                        )
                     }
             }
 

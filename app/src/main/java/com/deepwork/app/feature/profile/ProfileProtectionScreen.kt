@@ -86,16 +86,16 @@ fun ProfileProtectionScreen(
             Spacer(modifier = Modifier.height(DeepWorkSpacing.XXLarge))
             ProfileProtectionStatusRow(
                 icon = Icons.Outlined.Security,
-                title = "APP BLOCKING",
+                title = "App blocking",
                 detail = uiState.appBlockingHealth.profileDetail(),
                 available = uiState.appBlockingHealth?.health == ProtectionHealth.ACTIVE,
-                actionLabel = "OPEN ACCESSIBILITY SETTINGS",
+                actionLabel = "Open accessibility settings",
                 onAction = onOpenAccessibilitySettings,
             )
             Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))
             ProfileProtectionStatusRow(
                 icon = Icons.Outlined.DoNotDisturbOn,
-                title = "DO NOT DISTURB",
+                title = "Do Not Disturb",
                 detail =
                     if (uiState.dndAccessGranted) {
                         "Permission ready for sessions that use Do Not Disturb."
@@ -105,7 +105,7 @@ fun ProfileProtectionScreen(
                 available = uiState.dndAccessGranted,
                 unavailableStatusLabel = "OPTIONAL",
                 unavailableStatusColor = MutedGray,
-                actionLabel = "OPEN DO NOT DISTURB ACCESS",
+                actionLabel = "Open Do Not Disturb access",
                 onAction = onOpenDndAccess,
             )
             Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))
