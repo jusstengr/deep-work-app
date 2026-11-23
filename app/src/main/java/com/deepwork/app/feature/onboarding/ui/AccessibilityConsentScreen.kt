@@ -13,7 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.deepwork.app.core.ui.components.DeepWorkScreenHeader
 import com.deepwork.app.core.ui.components.deepWorkScreenContentPadding
 import com.deepwork.app.core.ui.theme.NearBlack
 
@@ -33,7 +32,6 @@ fun AccessibilityConsentScreen(
                     .fillMaxSize()
                     .deepWorkScreenContentPadding(),
         ) {
-            DeepWorkScreenHeader(featureName = "DEEP WORK")
             Column(
                 modifier =
                     Modifier

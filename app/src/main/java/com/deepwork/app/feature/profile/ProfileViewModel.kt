@@ -26,6 +26,8 @@ class ProfileViewModel
         private val permissionStateObserver: PermissionStateObserver,
         private val settingsRepository: SettingsRepository,
     ) : ViewModel() {
+        private val accessibilityAccessGranted =
+            MutableStateFlow(permissionChecker.accessibilityEnabledInSettings())
         private val dndAccessGranted = MutableStateFlow(permissionChecker.dndAccessGranted())
         private val isDeletingData = MutableStateFlow(false)
         private val settings =
@@ -38,20 +40,24 @@ class ProfileViewModel
         val uiState: StateFlow<ProfileUiState> =
             combine(
                 settings,
-                permissionStateObserver.appBlockingHealth,
+                accessibilityAccessGranted,
                 dndAccessGranted,
                 isDeletingData,
-            ) { currentSettings, appBlockingHealth, currentDndAccessGranted, deleting ->
+            ) { currentSettings, currentAccessibilityAccessGranted, currentDndAccessGranted, deleting ->
                 ProfileUiState(
                     settings = currentSettings,
-                    appBlockingHealth = appBlockingHealth,
+                    accessibilityAccessGranted = currentAccessibilityAccessGranted,
                     dndAccessGranted = currentDndAccessGranted,
                     isDeletingData = deleting,
                 )
             }.stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
-                initialValue = ProfileUiState(),
+                initialValue =
+                    ProfileUiState(
+                        accessibilityAccessGranted = accessibilityAccessGranted.value,
+                        dndAccessGranted = dndAccessGranted.value,
+                    ),
             )
 
         init {
@@ -87,6 +93,7 @@ class ProfileViewModel
         fun refreshProtectionStatus() {
             viewModelScope.launch {
                 permissionStateObserver.refresh()
+                accessibilityAccessGranted.value = permissionChecker.accessibilityEnabledInSettings()
                 dndAccessGranted.value = permissionChecker.dndAccessGranted()
             }
         }

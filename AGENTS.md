@@ -84,7 +84,28 @@ unit-testable on the JVM.
 - Prefer clarity over cleverness; no premature optimization.
 - Set up `ktlint` (or equivalent) in M0 so formatting is enforced automatically rather than relying on memory across sessions.
 
-## 6. Build & test commands
+## 6. Product and UX continuity
+
+Treat approved product decisions as system-wide patterns, not isolated
+screen-level choices. Before implementing or changing UI, check the
+relevant established flow and shared components, then preserve it unless
+the user explicitly changes the decision.
+
+- Keep visual structures consistent: related settings use the same
+  category headings, in-category row spacing, and full-width section gaps
+  already approved for Profile.
+- Reuse approved interaction patterns. In particular, a sensitive Android
+  permission must show its purpose and consent screen before opening Android
+  Settings; never bypass that disclosure from a new entry point.
+- Be proactive: flag inconsistent copy, duplicated destinations, surprising
+  navigation, missing confirmation after destructive actions, or permission
+  flows that could surprise a user before implementing them.
+- When a request affects a shared behavior, audit the other entry points for
+  the same behavior so the product does not drift between features.
+- Preserve the calm dark, monochrome, low-distraction direction. Use icons
+  where they improve recognition, but do not add decorative noise.
+
+## 7. Build & test commands
 
 Standard Gradle Android commands — confirm these match once M0 creates
 the actual project, and update this section if anything differs:

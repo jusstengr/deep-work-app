@@ -38,7 +38,6 @@ import com.deepwork.app.feature.onboarding.ui.AccessibilityConsentRoute
 import com.deepwork.app.feature.onboarding.ui.AccessibilityConsentViewModel
 import com.deepwork.app.feature.onboarding.ui.OemGuidanceScreen
 import com.deepwork.app.feature.onboarding.ui.OemGuidanceViewModel
-import com.deepwork.app.feature.profile.ProfileDataAndPrivacyScreen
 import com.deepwork.app.feature.profile.ProfileFocusDefaultsScreen
 import com.deepwork.app.feature.profile.ProfileLegalDocumentScreen
 import com.deepwork.app.feature.profile.ProfilePersonalScreen
@@ -138,7 +137,7 @@ fun DeepWorkNavGraph(
             QuitFrictionRoute(
                 sessionId = sessionId,
                 onReturnToSession = navController::popBackStack,
-                onSessionQuit = navController::navigateToReflection,
+                onOpenReflection = navController::navigateToReflection,
             )
         }
         composable(
@@ -229,7 +228,10 @@ fun DeepWorkNavGraph(
                 onOpenFocusDefaults = { navController.navigate(ProfileRoutes.FOCUS_DEFAULTS) },
                 onOpenProtection = { navController.navigate(ProfileRoutes.PROTECTION) },
                 onManageApps = { navController.navigate(BlockRoutes.MANAGE_APPS) },
-                onOpenDataAndPrivacy = { navController.navigate(ProfileRoutes.DATA_AND_PRIVACY) },
+                appVersion = com.deepwork.app.BuildConfig.VERSION_NAME,
+                onExportDiagnostics = onExportDiagnostics,
+                onOpenPrivacy = { navController.navigate(ProfileRoutes.PRIVACY) },
+                onOpenTerms = { navController.navigate(ProfileRoutes.TERMS) },
             )
         }
         composable(route = ProfileRoutes.PERSONAL) {
@@ -241,19 +243,11 @@ fun DeepWorkNavGraph(
         composable(route = ProfileRoutes.PROTECTION) {
             ProfileProtectionScreen(
                 viewModel = hiltViewModel<ProfileViewModel>(),
-                onOpenAccessibilitySettings = onOpenAccessibilitySettings,
+                onOpenAccessibilityConsent = {
+                    navController.navigate(FocusRoutes.ACCESSIBILITY_CONSENT)
+                },
                 onOpenDndAccess = onOpenDndPolicyAccess,
                 onOpenOemGuidance = { navController.navigate(ProfileRoutes.OEM_GUIDANCE) },
-            )
-        }
-        composable(route = ProfileRoutes.DATA_AND_PRIVACY) {
-            ProfileDataAndPrivacyScreen(
-                viewModel = hiltViewModel<ProfileViewModel>(),
-                appVersion = com.deepwork.app.BuildConfig.VERSION_NAME,
-                onExportDiagnostics = onExportDiagnostics,
-                onOpenPrivacy = { navController.navigate(ProfileRoutes.PRIVACY) },
-                onOpenTerms = { navController.navigate(ProfileRoutes.TERMS) },
-                onDataDeleted = navController::navigateToFocusHome,
             )
         }
         composable(route = ProfileRoutes.OEM_GUIDANCE) {

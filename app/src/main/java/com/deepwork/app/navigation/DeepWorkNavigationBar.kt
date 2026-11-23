@@ -80,7 +80,6 @@ fun DeepWorkNavigationBar(navController: NavHostController) {
                                         ProfileRoutes.PERSONAL,
                                         ProfileRoutes.FOCUS_DEFAULTS,
                                         ProfileRoutes.PROTECTION,
-                                        ProfileRoutes.DATA_AND_PRIVACY,
                                         ProfileRoutes.OEM_GUIDANCE,
                                         ProfileRoutes.PRIVACY,
                                         ProfileRoutes.TERMS,

@@ -49,12 +49,12 @@ class M9QuitFrictionVerificationActivity : ComponentActivity() {
 
                     is M9QuitFrictionPreparation.Ready ->
                         if (sessionQuit) {
-                            VerificationStatusScreen("Session quit recorded. Reflection will be added in M10.")
+                            VerificationStatusScreen("Reflection handoff requested.")
                         } else {
                             QuitFrictionRoute(
                                 sessionId = result.sessionId,
                                 onReturnToSession = ::finish,
-                                onSessionQuit = { sessionQuit = true },
+                                onOpenReflection = { sessionQuit = true },
                             )
                         }
                 }

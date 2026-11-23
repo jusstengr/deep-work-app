@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.collect
 fun QuitFrictionRoute(
     sessionId: String,
     onReturnToSession: () -> Unit,
-    onSessionQuit: (String) -> Unit,
+    onOpenReflection: (String) -> Unit,
     viewModel: QuitFrictionViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -22,8 +22,8 @@ fun QuitFrictionRoute(
     }
     LaunchedEffect(viewModel) {
         viewModel.navigation.collect { navigation ->
-            if (navigation == QuitFrictionNavigation.SessionQuit) {
-                onSessionQuit(sessionId)
+            if (navigation is QuitFrictionNavigation.OpenReflection) {
+                onOpenReflection(navigation.sessionId)
             }
         }
     }

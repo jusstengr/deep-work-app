@@ -9,6 +9,7 @@ import com.deepwork.app.domain.protection.SessionProtectionStateCalculator
 import com.deepwork.app.domain.repository.BootIdProvider
 import com.deepwork.app.domain.repository.NotificationController
 import com.deepwork.app.domain.repository.PermissionStateObserver
+import com.deepwork.app.domain.repository.SessionReflectionPromptTracker
 import com.deepwork.app.domain.repository.SessionRepository
 import com.deepwork.app.domain.usecase.QuitSessionCommand
 import com.deepwork.app.domain.usecase.QuitSessionResult
@@ -37,6 +38,7 @@ class QuitFrictionViewModel
         private val notificationController: NotificationController,
         private val permissionStateObserver: PermissionStateObserver,
         private val quitSessionUseCase: QuitSessionUseCase,
+        private val sessionReflectionPromptTracker: SessionReflectionPromptTracker,
         private val savedStateHandle: SavedStateHandle,
         private val sessionProtectionStateCalculator: SessionProtectionStateCalculator,
         private val sessionRepository: SessionRepository,
@@ -47,6 +49,9 @@ class QuitFrictionViewModel
         private var countdownDeadlineElapsedRealtimeMs: Long? = null
         private var loadedSessionId: String? = null
         private var protectionStatusObservation: Job? = null
+        private var sessionObservation: Job? = null
+        private var hasObservedLiveSession = false
+        private var hasRequestedReflection = false
 
         val uiState: StateFlow<QuitFrictionUiState> = state.asStateFlow()
         val navigation: SharedFlow<QuitFrictionNavigation> = navigationEvents.asSharedFlow()
@@ -70,28 +75,43 @@ class QuitFrictionViewModel
             savedStateHandle[SESSION_ID_KEY] = sessionId
             countdownDeadlineElapsedRealtimeMs = null
             protectionStatusObservation?.cancel()
+            sessionObservation?.cancel()
+            protectionStatusObservation = null
+            hasObservedLiveSession = false
+            hasRequestedReflection = false
             state.value = QuitFrictionUiState()
 
-            viewModelScope.launch {
-                val session = sessionRepository.getSession(sessionId)
-                val isLiveSession =
-                    session?.status == SessionStatus.ACTIVE || session?.status == SessionStatus.INTERRUPTED
-                state.update { current ->
-                    current.copy(
-                        isLoading = false,
-                        isSessionAvailable = isLiveSession,
-                        errorMessage =
-                            if (isLiveSession) {
-                                null
-                            } else {
-                                "This session is no longer active."
-                            },
-                    )
+            sessionObservation =
+                viewModelScope.launch {
+                    sessionRepository.observeSession(sessionId).collect { session ->
+                        val isLiveSession =
+                            session?.status == SessionStatus.ACTIVE || session?.status == SessionStatus.INTERRUPTED
+                        state.update { current ->
+                            current.copy(
+                                isLoading = false,
+                                isSessionAvailable = isLiveSession,
+                                errorMessage =
+                                    if (isLiveSession) {
+                                        null
+                                    } else {
+                                        "This session is no longer active."
+                                    },
+                            )
+                        }
+
+                        if (session != null && isLiveSession) {
+                            hasObservedLiveSession = true
+                            if (protectionStatusObservation == null) {
+                                observeProtectionStatus(session)
+                            }
+                        } else if (
+                            session?.status == SessionStatus.COMPLETED &&
+                            hasObservedLiveSession
+                        ) {
+                            openReflection(sessionId)
+                        }
+                    }
                 }
-                if (session != null && isLiveSession) {
-                    observeProtectionStatus(session)
-                }
-            }
         }
 
         fun updateReason(value: String) {
@@ -151,10 +171,10 @@ class QuitFrictionViewModel
                             ),
                         )
                 ) {
-                    is QuitSessionResult.Quit -> navigationEvents.emit(QuitFrictionNavigation.SessionQuit)
+                    is QuitSessionResult.Quit -> openReflection(sessionId)
                     is QuitSessionResult.InvalidRequest -> showQuitError(result.message)
                     QuitSessionResult.SessionNotFound -> showQuitError("This session could not be found.")
-                    QuitSessionResult.SessionNotLive -> showQuitError("This session is no longer active.")
+                    QuitSessionResult.SessionNotLive -> openReflectionIfCompleted(sessionId)
                 }
             }
         }
@@ -164,6 +184,8 @@ class QuitFrictionViewModel
             loadedSessionId = null
             protectionStatusObservation?.cancel()
             protectionStatusObservation = null
+            sessionObservation?.cancel()
+            sessionObservation = null
             savedStateHandle.remove<String>(SESSION_ID_KEY)
             state.value = QuitFrictionUiState(isLoading = false)
         }
@@ -205,6 +227,27 @@ class QuitFrictionViewModel
                         }
                     }
                 }
+        }
+
+        private suspend fun openReflectionIfCompleted(sessionId: String) {
+            if (sessionRepository.getSession(sessionId)?.status == SessionStatus.COMPLETED) {
+                openReflection(sessionId)
+            } else {
+                showQuitError("This session is no longer active.")
+            }
+        }
+
+        private suspend fun openReflection(sessionId: String) {
+            if (hasRequestedReflection) {
+                return
+            }
+
+            hasRequestedReflection = true
+            countdownDeadlineElapsedRealtimeMs = null
+            protectionStatusObservation?.cancel()
+            protectionStatusObservation = null
+            sessionReflectionPromptTracker.consumePrompt(sessionId)
+            navigationEvents.emit(QuitFrictionNavigation.OpenReflection(sessionId))
         }
 
         private fun showQuitError(message: String) {

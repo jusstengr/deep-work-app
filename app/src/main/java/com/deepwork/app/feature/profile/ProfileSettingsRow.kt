@@ -21,16 +21,28 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.deepwork.app.core.ui.theme.DeepWorkSpacing
 import com.deepwork.app.core.ui.theme.Graphite
+import com.deepwork.app.core.ui.theme.MutedGray
 
 @Composable
 fun ProfileSettingsRow(
     icon: ImageVector,
     title: String,
-    subtitle: String,
+    subtitle: String? = null,
+    trailingLabel: String? = null,
+    trailingLabelColor: Color = MutedGray,
+    trailingStatusColor: Color? = null,
+    trailingStatusDescription: String? = null,
+    showIconContainer: Boolean = true,
+    showDivider: Boolean = true,
+    verticalPadding: Dp = DeepWorkSpacing.Medium,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -40,20 +52,29 @@ fun ProfileSettingsRow(
                 Modifier
                     .fillMaxWidth()
                     .clickable(onClick = onClick)
-                    .padding(vertical = DeepWorkSpacing.Medium),
+                    .padding(vertical = verticalPadding),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(
-                modifier =
-                    Modifier
-                        .size(40.dp)
-                        .background(Graphite, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
+            if (showIconContainer) {
+                Box(
+                    modifier =
+                        Modifier
+                            .size(40.dp)
+                            .background(Graphite, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        modifier = Modifier.size(21.dp),
+                        tint = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+            } else {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    modifier = Modifier.size(21.dp),
+                    modifier = Modifier.size(24.dp),
                     tint = MaterialTheme.colorScheme.onSurface,
                 )
             }
@@ -62,10 +83,32 @@ fun ProfileSettingsRow(
                 verticalArrangement = Arrangement.spacedBy(DeepWorkSpacing.XSmall),
             ) {
                 Text(text = title, style = MaterialTheme.typography.titleMedium)
+                subtitle?.let {
+                    Text(
+                        text = it,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            }
+            trailingLabel?.let {
                 Text(
-                    text = subtitle,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
+                    text = it,
+                    modifier = Modifier.padding(start = DeepWorkSpacing.Small),
+                    color = trailingLabelColor,
+                    style = MaterialTheme.typography.labelMedium,
+                )
+            }
+            trailingStatusColor?.let { statusColor ->
+                Box(
+                    modifier =
+                        Modifier
+                            .padding(start = DeepWorkSpacing.Small)
+                            .size(8.dp)
+                            .background(statusColor, CircleShape)
+                            .semantics {
+                                trailingStatusDescription?.let { contentDescription = it }
+                            },
                 )
             }
             Icon(
@@ -75,7 +118,9 @@ fun ProfileSettingsRow(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        HorizontalDivider(color = Graphite)
-        Spacer(modifier = Modifier.height(DeepWorkSpacing.XSmall))
+        if (showDivider) {
+            HorizontalDivider(color = Graphite)
+            Spacer(modifier = Modifier.height(DeepWorkSpacing.XSmall))
+        }
     }
 }

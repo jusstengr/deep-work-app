@@ -1,5 +1,7 @@
 package com.deepwork.app.feature.quitfriction
 
 sealed interface QuitFrictionNavigation {
-    data object SessionQuit : QuitFrictionNavigation
+    data class OpenReflection(
+        val sessionId: String,
+    ) : QuitFrictionNavigation
 }

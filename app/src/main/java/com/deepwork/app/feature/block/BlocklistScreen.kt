@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -73,6 +75,7 @@ fun BlocklistScreen(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
                         placeholder = "Search apps",
+                        leadingIcon = Icons.Outlined.Search,
                     )
                     Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
                 }
