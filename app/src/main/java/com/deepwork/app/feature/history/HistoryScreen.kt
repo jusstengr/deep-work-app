@@ -104,10 +104,10 @@ fun HistoryScreen(
                         contentDescription = null,
                         modifier =
                             Modifier
-                                .size(56.dp)
+                                .size(48.dp)
                                 .clip(CircleShape)
                                 .background(Graphite)
-                                .padding(14.dp),
+                                .padding(13.dp),
                         tint = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
@@ -116,7 +116,7 @@ fun HistoryScreen(
                         style = MaterialTheme.typography.titleLarge,
                     )
                 }
-                Spacer(modifier = Modifier.height(DeepWorkSpacing.XLarge))
+                Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
                 HistoryViewModeRow(
                     selectedView = HistoryViewMode.entries[pagerState.currentPage],
                     onViewSelected = { view ->
@@ -141,6 +141,7 @@ fun HistoryScreen(
                         style = MaterialTheme.typography.labelMedium,
                     )
                 }
+                Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
             }
             HistorySectionGap()
             HorizontalPager(
@@ -229,7 +230,7 @@ private fun HistoryFilterRow(
         shape = MaterialTheme.shapes.small,
     ) {
         Row(
-            modifier = Modifier.height(48.dp).padding(DeepWorkSpacing.XSmall),
+            modifier = Modifier.height(44.dp).padding(DeepWorkSpacing.XSmall),
         ) {
             HistoryFilter.entries.forEach { filter ->
                 val selected = selectedFilter == filter
@@ -592,34 +593,39 @@ private fun HistorySessionHabitsSection(metrics: HistoryMetrics) {
 @Composable
 private fun HistoryGoalOutcomesSection(metrics: HistoryMetrics) {
     HistorySectionTitle(title = "Goal outcomes")
-    Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
-    Row(modifier = Modifier.fillMaxWidth()) {
-        HistoryMetric(
-            label = "Accomplished",
-            value = "${metrics.accomplishedGoalCount} / ${metrics.sessionCount}",
-            modifier = Modifier.weight(1f),
+    Spacer(modifier = Modifier.height(DeepWorkSpacing.Small))
+    val largestOutcomeGroup =
+        maxOf(
+            metrics.accomplishedGoalCount,
+            metrics.partialGoalCount,
+            metrics.notAccomplishedGoalCount,
+            metrics.unreflectedSessionCount,
+            1,
         )
-        Spacer(modifier = Modifier.width(DeepWorkSpacing.Large))
-        HistoryMetric(
-            label = "Partly accomplished",
-            value = "${metrics.partialGoalCount} / ${metrics.sessionCount}",
-            modifier = Modifier.weight(1f),
-        )
-    }
-    Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))
-    Row(modifier = Modifier.fillMaxWidth()) {
-        HistoryMetric(
-            label = "Not accomplished",
-            value = "${metrics.notAccomplishedGoalCount} / ${metrics.sessionCount}",
-            modifier = Modifier.weight(1f),
-        )
-        Spacer(modifier = Modifier.width(DeepWorkSpacing.Large))
-        HistoryMetric(
-            label = "Not reflected",
-            value = "${metrics.unreflectedSessionCount} / ${metrics.sessionCount}",
-            modifier = Modifier.weight(1f),
-        )
-    }
+    HistoryDistributionRow(
+        label = "Accomplished",
+        count = metrics.accomplishedGoalCount,
+        largestCount = largestOutcomeGroup,
+        totalCount = metrics.sessionCount,
+    )
+    HistoryDistributionRow(
+        label = "Partly accomplished",
+        count = metrics.partialGoalCount,
+        largestCount = largestOutcomeGroup,
+        totalCount = metrics.sessionCount,
+    )
+    HistoryDistributionRow(
+        label = "Not accomplished",
+        count = metrics.notAccomplishedGoalCount,
+        largestCount = largestOutcomeGroup,
+        totalCount = metrics.sessionCount,
+    )
+    HistoryDistributionRow(
+        label = "Not reflected",
+        count = metrics.unreflectedSessionCount,
+        largestCount = largestOutcomeGroup,
+        totalCount = metrics.sessionCount,
+    )
 }
 
 @Composable
@@ -638,34 +644,39 @@ private fun HistoryReflectionInsightsSection(metrics: HistoryMetrics) {
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         style = MaterialTheme.typography.labelMedium,
     )
-    Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
-    Row(modifier = Modifier.fillMaxWidth()) {
-        HistoryMetric(
-            label = "None",
-            value = insights.zeroDistractionCount.toString(),
-            modifier = Modifier.weight(1f),
+    Spacer(modifier = Modifier.height(DeepWorkSpacing.Small))
+    val largestDistractionGroup =
+        maxOf(
+            insights.zeroDistractionCount,
+            insights.oneDistractionCount,
+            insights.twoToThreeDistractionCount,
+            insights.fourPlusDistractionCount,
+            1,
         )
-        Spacer(modifier = Modifier.width(DeepWorkSpacing.Large))
-        HistoryMetric(
-            label = "One",
-            value = insights.oneDistractionCount.toString(),
-            modifier = Modifier.weight(1f),
-        )
-    }
-    Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))
-    Row(modifier = Modifier.fillMaxWidth()) {
-        HistoryMetric(
-            label = "2-3",
-            value = insights.twoToThreeDistractionCount.toString(),
-            modifier = Modifier.weight(1f),
-        )
-        Spacer(modifier = Modifier.width(DeepWorkSpacing.Large))
-        HistoryMetric(
-            label = "4+",
-            value = insights.fourPlusDistractionCount.toString(),
-            modifier = Modifier.weight(1f),
-        )
-    }
+    HistoryDistributionRow(
+        label = "None",
+        count = insights.zeroDistractionCount,
+        largestCount = largestDistractionGroup,
+        totalCount = metrics.reflectedSessionCount,
+    )
+    HistoryDistributionRow(
+        label = "One",
+        count = insights.oneDistractionCount,
+        largestCount = largestDistractionGroup,
+        totalCount = metrics.reflectedSessionCount,
+    )
+    HistoryDistributionRow(
+        label = "2-3",
+        count = insights.twoToThreeDistractionCount,
+        largestCount = largestDistractionGroup,
+        totalCount = metrics.reflectedSessionCount,
+    )
+    HistoryDistributionRow(
+        label = "4+",
+        count = insights.fourPlusDistractionCount,
+        largestCount = largestDistractionGroup,
+        totalCount = metrics.reflectedSessionCount,
+    )
     Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))
     Text(
         text = "Most common distraction",
@@ -687,6 +698,49 @@ private fun HistoryReflectionInsightsSection(metrics: HistoryMetrics) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.labelMedium,
         )
+    }
+}
+
+@Composable
+private fun HistoryDistributionRow(
+    label: String,
+    count: Int,
+    largestCount: Int,
+    totalCount: Int,
+) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(modifier = Modifier.fillMaxWidth()) {
+            Text(
+                text = label,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelMedium,
+            )
+            Spacer(modifier = Modifier.weight(1f))
+            Text(
+                text = "$count/$totalCount",
+                style = MaterialTheme.typography.labelMedium,
+            )
+        }
+        Spacer(modifier = Modifier.height(DeepWorkSpacing.XSmall))
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(6.dp)
+                    .clip(CircleShape)
+                    .background(Graphite),
+        ) {
+            if (count > 0) {
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth(count.toFloat() / largestCount)
+                            .fillMaxHeight()
+                            .background(SoftWhite),
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(DeepWorkSpacing.Small))
     }
 }
 
