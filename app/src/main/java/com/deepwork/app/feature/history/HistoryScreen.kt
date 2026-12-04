@@ -1,12 +1,11 @@
 package com.deepwork.app.feature.history
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -26,6 +25,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -96,12 +96,32 @@ fun HistoryScreen(
                         .deepWorkScreenContentPadding(),
             ) {
                 DeepWorkScreenHeader(featureName = "HISTORY")
+                Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Outlined.History,
+                        contentDescription = null,
+                        modifier =
+                            Modifier
+                                .size(56.dp)
+                                .clip(CircleShape)
+                                .background(Graphite)
+                                .padding(14.dp),
+                        tint = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        text = "Focus history",
+                        modifier = Modifier.padding(start = DeepWorkSpacing.Medium),
+                        style = MaterialTheme.typography.titleLarge,
+                    )
+                }
                 Spacer(modifier = Modifier.height(DeepWorkSpacing.XLarge))
                 Text(
-                    text = "Your focus, honestly recorded.",
-                    style = MaterialTheme.typography.titleLarge,
+                    text = "Time range",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelMedium,
                 )
-                Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))
+                Spacer(modifier = Modifier.height(DeepWorkSpacing.Small))
                 HistoryFilterRow(
                     selectedFilter = uiState.selectedFilter,
                     onFilterSelected = { filter ->
@@ -109,7 +129,7 @@ fun HistoryScreen(
                         showCustomRangePicker = filter == HistoryFilter.CUSTOM
                     },
                 )
-                Spacer(modifier = Modifier.height(DeepWorkSpacing.XLarge))
+                Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
                 HistoryViewModeRow(
                     selectedView = HistoryViewMode.entries[pagerState.currentPage],
                     onViewSelected = { view ->
@@ -119,6 +139,7 @@ fun HistoryScreen(
                     },
                 )
             }
+            HistorySectionGap()
             HorizontalPager(
                 state = pagerState,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -128,10 +149,8 @@ fun HistoryScreen(
                         Modifier
                             .fillMaxSize()
                             .verticalScroll(rememberScrollState())
-                            .padding(horizontal = DeepWorkSpacing.Large)
                             .padding(bottom = DeepWorkSpacing.Medium),
                 ) {
-                    Spacer(modifier = Modifier.height(DeepWorkSpacing.XLarge))
                     when (HistoryViewMode.entries[page]) {
                         HistoryViewMode.SESSIONS ->
                             HistorySessionsOverview(
@@ -171,7 +190,7 @@ private fun HistoryViewModeRow(
         shape = MaterialTheme.shapes.small,
     ) {
         Row(
-            modifier = Modifier.height(52.dp).padding(DeepWorkSpacing.XSmall),
+            modifier = Modifier.height(48.dp).padding(DeepWorkSpacing.XSmall),
         ) {
             HistoryViewMode.entries.forEach { view ->
                 val selected = selectedView == view
@@ -201,32 +220,37 @@ private fun HistoryFilterRow(
     selectedFilter: HistoryFilter,
     onFilterSelected: (HistoryFilter) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(DeepWorkSpacing.Small)) {
-        HistoryFilter.entries.chunked(2).forEach { filterRow ->
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(DeepWorkSpacing.Small),
-            ) {
-                filterRow.forEach { filter ->
-                    val selected = selectedFilter == filter
-                    if (selected) {
-                        Button(
-                            onClick = { onFilterSelected(filter) },
-                            modifier = Modifier.weight(1f).height(44.dp),
-                            shape = MaterialTheme.shapes.small,
-                            contentPadding = FILTER_BUTTON_PADDING,
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = Graphite,
+        shape = MaterialTheme.shapes.small,
+    ) {
+        Column(
+            modifier = Modifier.padding(DeepWorkSpacing.XSmall),
+            verticalArrangement = Arrangement.spacedBy(DeepWorkSpacing.XSmall),
+        ) {
+            HistoryFilter.entries.chunked(2).forEach { filterRow ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(DeepWorkSpacing.XSmall),
+                ) {
+                    filterRow.forEach { filter ->
+                        val selected = selectedFilter == filter
+                        Box(
+                            modifier =
+                                Modifier
+                                    .weight(1f)
+                                    .height(42.dp)
+                                    .clip(MaterialTheme.shapes.small)
+                                    .background(if (selected) White else Color.Transparent)
+                                    .clickable(onClick = { onFilterSelected(filter) }),
+                            contentAlignment = Alignment.Center,
                         ) {
-                            Text(filter.label, style = MaterialTheme.typography.labelMedium)
-                        }
-                    } else {
-                        OutlinedButton(
-                            onClick = { onFilterSelected(filter) },
-                            modifier = Modifier.weight(1f).height(44.dp),
-                            shape = MaterialTheme.shapes.small,
-                            border = BorderStroke(1.dp, Graphite),
-                            contentPadding = FILTER_BUTTON_PADDING,
-                        ) {
-                            Text(filter.label, style = MaterialTheme.typography.labelMedium)
+                            Text(
+                                text = filter.label,
+                                color = if (selected) Black else SoftWhite,
+                                style = MaterialTheme.typography.labelMedium,
+                            )
                         }
                     }
                 }
@@ -453,55 +477,62 @@ private fun RowScope.HistoryCalendarDay(
 
 @Composable
 private fun HistoryInsightsSection(uiState: HistoryUiState) {
-    Text(
-        text = "INSIGHTS",
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.labelMedium,
-    )
-    Spacer(modifier = Modifier.height(DeepWorkSpacing.XSmall))
-    Text(
-        text = uiState.periodLabel,
-        style = MaterialTheme.typography.labelMedium,
-    )
-    Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))
     if (uiState.isLoading) {
-        Text(
-            text = "Loading your history...",
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyLarge,
-        )
+        HistoryContentSection {
+            Text(
+                text = "Loading your history...",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyLarge,
+            )
+        }
         return
     }
 
-    Row(modifier = Modifier.fillMaxWidth()) {
-        HistoryMetric(
-            label = "AVERAGE SESSION",
-            value =
-                uiState.metrics.averageSessionDurationMs?.let(HistoryDurationFormatter::format)
-                    ?: "--",
-            modifier = Modifier.weight(1f),
-        )
-        Spacer(modifier = Modifier.width(DeepWorkSpacing.Large))
-        HistoryMetric(
-            label = "BLOCKED ATTEMPTS",
-            value = uiState.metrics.blockedAttemptCount.toString(),
-            modifier = Modifier.weight(1f),
-        )
-    }
-    uiState.comparison?.let { comparison ->
-        Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))
+    HistoryContentSection {
+        HistorySectionTitle(title = "Summary")
+        Spacer(modifier = Modifier.height(DeepWorkSpacing.XSmall))
         Text(
-            text = comparison.label,
-            color = comparisonColor(comparison.direction),
-            style = MaterialTheme.typography.labelMedium,
+            text = uiState.periodLabel,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyLarge,
         )
+        Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
+        Row(modifier = Modifier.fillMaxWidth()) {
+            HistoryMetric(
+                label = "Average session",
+                value =
+                    uiState.metrics.averageSessionDurationMs?.let(HistoryDurationFormatter::format)
+                        ?: "--",
+                modifier = Modifier.weight(1f),
+            )
+            Spacer(modifier = Modifier.width(DeepWorkSpacing.Large))
+            HistoryMetric(
+                label = "Blocked attempts",
+                value = uiState.metrics.blockedAttemptCount.toString(),
+                modifier = Modifier.weight(1f),
+            )
+        }
+        uiState.comparison?.let { comparison ->
+            Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))
+            Text(
+                text = comparison.label,
+                color = comparisonColor(comparison.direction),
+                style = MaterialTheme.typography.labelMedium,
+            )
+        }
     }
-    Spacer(modifier = Modifier.height(DeepWorkSpacing.XLarge))
-    HistoryGoalOutcomesSection(metrics = uiState.metrics)
-    Spacer(modifier = Modifier.height(DeepWorkSpacing.XLarge))
-    HistoryReflectionInsightsSection(metrics = uiState.metrics)
-    Spacer(modifier = Modifier.height(DeepWorkSpacing.XLarge))
-    HistoryStreakSection(streak = uiState.streak)
+    HistorySectionGap()
+    HistoryContentSection {
+        HistoryGoalOutcomesSection(metrics = uiState.metrics)
+    }
+    HistorySectionGap()
+    HistoryContentSection {
+        HistoryReflectionInsightsSection(metrics = uiState.metrics)
+    }
+    HistorySectionGap()
+    HistoryContentSection {
+        HistoryStreakSection(streak = uiState.streak)
+    }
 }
 
 @Composable
@@ -510,57 +541,69 @@ private fun HistorySessionsOverview(
     onOpenSession: (String) -> Unit,
 ) {
     if (uiState.isLoading) {
-        Text(
-            text = "Loading your history...",
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyLarge,
-        )
+        HistoryContentSection {
+            Text(
+                text = "Loading your history...",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyLarge,
+            )
+        }
         return
     }
 
-    Row(modifier = Modifier.fillMaxWidth()) {
-        HistoryMetric(
-            label = "FOCUSED",
-            value = HistoryDurationFormatter.format(uiState.metrics.focusedDurationMs),
-            modifier = Modifier.weight(1f),
+    HistoryContentSection {
+        HistorySectionTitle(title = "Overview")
+        Spacer(modifier = Modifier.height(DeepWorkSpacing.XSmall))
+        Text(
+            text = uiState.periodLabel,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyLarge,
         )
-        Spacer(modifier = Modifier.width(DeepWorkSpacing.Medium))
-        HistoryMetric(
-            label = "PROTECTED",
-            value = HistoryDurationFormatter.format(uiState.metrics.protectedDurationMs),
-            modifier = Modifier.weight(1f),
-        )
-        Spacer(modifier = Modifier.width(DeepWorkSpacing.Medium))
-        HistoryMetric(
-            label = "SESSIONS",
-            value = uiState.metrics.sessionCount.toString(),
-            modifier = Modifier.weight(1f),
+        Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
+        Row(modifier = Modifier.fillMaxWidth()) {
+            HistoryMetric(
+                label = "Focused time",
+                value = HistoryDurationFormatter.format(uiState.metrics.focusedDurationMs),
+                modifier = Modifier.weight(1f),
+            )
+            Spacer(modifier = Modifier.width(DeepWorkSpacing.Medium))
+            HistoryMetric(
+                label = "Protected time",
+                value = HistoryDurationFormatter.format(uiState.metrics.protectedDurationMs),
+                modifier = Modifier.weight(1f),
+            )
+            Spacer(modifier = Modifier.width(DeepWorkSpacing.Medium))
+            HistoryMetric(
+                label = "Sessions",
+                value = uiState.metrics.sessionCount.toString(),
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+    HistorySectionGap()
+    HistoryContentSection {
+        HistorySectionTitle(title = "Sessions")
+        Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
+        HistorySessionsSection(
+            uiState = uiState,
+            onOpenSession = onOpenSession,
         )
     }
-    Spacer(modifier = Modifier.height(DeepWorkSpacing.XLarge))
-    HistorySessionsSection(
-        uiState = uiState,
-        onOpenSession = onOpenSession,
-    )
 }
 
 @Composable
 private fun HistoryGoalOutcomesSection(metrics: HistoryMetrics) {
-    Text(
-        text = "GOAL OUTCOMES",
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.labelMedium,
-    )
-    Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))
+    HistorySectionTitle(title = "Goal outcomes")
+    Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
     Row(modifier = Modifier.fillMaxWidth()) {
         HistoryMetric(
-            label = "ACCOMPLISHED",
+            label = "Accomplished",
             value = "${metrics.accomplishedGoalCount} / ${metrics.sessionCount}",
             modifier = Modifier.weight(1f),
         )
         Spacer(modifier = Modifier.width(DeepWorkSpacing.Large))
         HistoryMetric(
-            label = "PARTLY ACCOMPLISHED",
+            label = "Partly accomplished",
             value = "${metrics.partialGoalCount} / ${metrics.sessionCount}",
             modifier = Modifier.weight(1f),
         )
@@ -568,13 +611,13 @@ private fun HistoryGoalOutcomesSection(metrics: HistoryMetrics) {
     Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))
     Row(modifier = Modifier.fillMaxWidth()) {
         HistoryMetric(
-            label = "NOT ACCOMPLISHED",
+            label = "Not accomplished",
             value = "${metrics.notAccomplishedGoalCount} / ${metrics.sessionCount}",
             modifier = Modifier.weight(1f),
         )
         Spacer(modifier = Modifier.width(DeepWorkSpacing.Large))
         HistoryMetric(
-            label = "NOT REFLECTED",
+            label = "Not reflected",
             value = "${metrics.unreflectedSessionCount} / ${metrics.sessionCount}",
             modifier = Modifier.weight(1f),
         )
@@ -584,67 +627,85 @@ private fun HistoryGoalOutcomesSection(metrics: HistoryMetrics) {
 @Composable
 private fun HistoryReflectionInsightsSection(metrics: HistoryMetrics) {
     val insights = metrics.reflectionInsights
-    Text(
-        text = "REFLECTION INSIGHTS",
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.labelMedium,
-    )
+    HistorySectionTitle(title = "Reflection insights")
     Spacer(modifier = Modifier.height(DeepWorkSpacing.XSmall))
     Text(
-        text = "${metrics.reflectedSessionCount} / ${metrics.sessionCount} REFLECTED",
-        style = MaterialTheme.typography.labelMedium,
-    )
-    Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))
-    Text(
-        text = "SELF-REPORTED DISTRACTIONS",
+        text = "${metrics.reflectedSessionCount} of ${metrics.sessionCount} sessions reflected",
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.labelMedium,
-    )
-    Spacer(modifier = Modifier.height(DeepWorkSpacing.XSmall))
-    Text(
-        text =
-            "0: ${insights.zeroDistractionCount}  |  1: ${insights.oneDistractionCount}  |  " +
-                "2-3: ${insights.twoToThreeDistractionCount}  |  4+: ${insights.fourPlusDistractionCount}",
         style = MaterialTheme.typography.bodyLarge,
     )
     Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))
     Text(
-        text = "MOST COMMON REPORTED DISTRACTION",
+        text = "Reported distractions",
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.labelMedium,
+    )
+    Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
+    Row(modifier = Modifier.fillMaxWidth()) {
+        HistoryMetric(
+            label = "None",
+            value = insights.zeroDistractionCount.toString(),
+            modifier = Modifier.weight(1f),
+        )
+        Spacer(modifier = Modifier.width(DeepWorkSpacing.Large))
+        HistoryMetric(
+            label = "One",
+            value = insights.oneDistractionCount.toString(),
+            modifier = Modifier.weight(1f),
+        )
+    }
+    Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))
+    Row(modifier = Modifier.fillMaxWidth()) {
+        HistoryMetric(
+            label = "2-3",
+            value = insights.twoToThreeDistractionCount.toString(),
+            modifier = Modifier.weight(1f),
+        )
+        Spacer(modifier = Modifier.width(DeepWorkSpacing.Large))
+        HistoryMetric(
+            label = "4+",
+            value = insights.fourPlusDistractionCount.toString(),
+            modifier = Modifier.weight(1f),
+        )
+    }
+    Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))
+    Text(
+        text = "Most common distraction",
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         style = MaterialTheme.typography.labelMedium,
     )
     Spacer(modifier = Modifier.height(DeepWorkSpacing.XSmall))
     val mostCommonDistraction = insights.mostCommonDistraction
     Text(
-        text =
-            if (mostCommonDistraction == null) {
-                "No distraction source reported yet."
-            } else {
-                "$mostCommonDistraction in ${insights.mostCommonDistractionCount} " +
-                    "${if (insights.mostCommonDistractionCount == 1) "reflection" else "reflections"}."
-            },
+        text = mostCommonDistraction ?: "No distraction reported yet.",
         style = MaterialTheme.typography.bodyLarge,
     )
+    if (mostCommonDistraction != null) {
+        Spacer(modifier = Modifier.height(DeepWorkSpacing.XSmall))
+        Text(
+            text =
+                "Reported in ${insights.mostCommonDistractionCount} " +
+                    if (insights.mostCommonDistractionCount == 1) "reflection" else "reflections",
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.labelMedium,
+        )
+    }
 }
 
 @Composable
 private fun HistoryStreakSection(streak: HistoryStreak) {
-    Text(
-        text = "STREAK",
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.labelMedium,
-    )
-    Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))
+    HistorySectionTitle(title = "Streak")
+    Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
     Row(modifier = Modifier.fillMaxWidth()) {
         HistoryMetric(
-            label = "CURRENT",
-            value = "${streak.currentDays} ${if (streak.currentDays == 1) "DAY" else "DAYS"}",
+            label = "Current",
+            value = "${streak.currentDays} ${if (streak.currentDays == 1) "day" else "days"}",
             modifier = Modifier.weight(1f),
         )
         Spacer(modifier = Modifier.width(DeepWorkSpacing.Large))
         HistoryMetric(
-            label = "LONGEST",
-            value = "${streak.longestDays} ${if (streak.longestDays == 1) "DAY" else "DAYS"}",
+            label = "Longest",
+            value = "${streak.longestDays} ${if (streak.longestDays == 1) "day" else "days"}",
             modifier = Modifier.weight(1f),
         )
     }
@@ -655,21 +716,6 @@ private fun HistorySessionsSection(
     uiState: HistoryUiState,
     onOpenSession: (String) -> Unit,
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Text(
-            text = "SESSIONS",
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.labelMedium,
-        )
-        Text(
-            text = "${uiState.sessions.size}",
-            style = MaterialTheme.typography.labelMedium,
-        )
-    }
-    Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
     if (!uiState.isLoading && uiState.sessions.isEmpty()) {
         Text(
             text = "No sessions in this period yet.",
@@ -684,6 +730,36 @@ private fun HistorySessionsSection(
             )
         }
     }
+}
+
+@Composable
+private fun HistorySectionTitle(title: String) {
+    Text(
+        text = title,
+        style = MaterialTheme.typography.titleLarge,
+    )
+}
+
+@Composable
+private fun HistoryContentSection(content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = DeepWorkSpacing.Large, vertical = DeepWorkSpacing.Medium),
+        content = content,
+    )
+}
+
+@Composable
+private fun HistorySectionGap() {
+    Spacer(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .height(5.dp)
+                .background(Graphite),
+    )
 }
 
 private fun YearMonth.calendarSlots(): List<LocalDate?> {
@@ -709,7 +785,6 @@ private fun comparisonColor(direction: HistoryComparisonDirection): Color =
         HistoryComparisonDirection.SAME -> SoftWhite
     }
 
-private val FILTER_BUTTON_PADDING = PaddingValues(horizontal = DeepWorkSpacing.Medium)
 private val MONTH_FORMATTER = DateTimeFormatter.ofPattern("MMMM uuuu")
 private val RANGE_DATE_FORMATTER = DateTimeFormatter.ofPattern("d MMM uuuu")
 private val WEEKDAY_LABELS = listOf("M", "T", "W", "T", "F", "S", "S")

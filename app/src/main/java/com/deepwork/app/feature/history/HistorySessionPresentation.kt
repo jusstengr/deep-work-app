@@ -15,15 +15,15 @@ import java.time.format.DateTimeFormatter
 
 fun Session.historyIntegrityLabel(): HistoryIntegrityLabel =
     when (integrityState) {
-        IntegrityState.PROTECTED -> HistoryIntegrityLabel("PROTECTED", ProtectionGreen)
+        IntegrityState.PROTECTED -> HistoryIntegrityLabel("Protected", ProtectionGreen)
         IntegrityState.PARTIALLY_PROTECTED ->
-            HistoryIntegrityLabel("PARTIALLY PROTECTED", ProtectionOrange)
+            HistoryIntegrityLabel("Partially protected", ProtectionOrange)
 
         IntegrityState.PROTECTION_UNAVAILABLE ->
             if (blockedApps.isEmpty() && !notificationProtectionEnabled) {
-                HistoryIntegrityLabel("NO PROTECTION SELECTED", MutedGray)
+                HistoryIntegrityLabel("No protection selected", MutedGray)
             } else {
-                HistoryIntegrityLabel("UNPROTECTED", ProtectionRed)
+                HistoryIntegrityLabel("Unprotected", ProtectionRed)
             }
     }
 
@@ -36,17 +36,17 @@ fun Session.historySessionDetails(): String {
             .format(SESSION_DATE_FORMATTER)
     val duration =
         actualDurationMs?.let(HistoryDurationFormatter::format)
-            ?: if (status == SessionStatus.ACTIVE) "IN PROGRESS" else "NO RECORDED DURATION"
+            ?: if (status == SessionStatus.ACTIVE) "In progress" else "No recorded duration"
     return "$date  |  $duration"
 }
 
 fun Session.historyStatusLabel(): String =
     when (status) {
-        SessionStatus.ACTIVE -> "ACTIVE"
-        SessionStatus.INTERRUPTED -> "INTERRUPTED"
-        SessionStatus.COMPLETED -> "COMPLETED"
-        SessionStatus.QUIT -> "QUIT"
-        SessionStatus.INTERRUPTED_RECOVERED -> "RECOVERED"
+        SessionStatus.ACTIVE -> "Active"
+        SessionStatus.INTERRUPTED -> "Interrupted"
+        SessionStatus.COMPLETED -> "Completed"
+        SessionStatus.QUIT -> "Quit"
+        SessionStatus.INTERRUPTED_RECOVERED -> "Recovered"
     }
 
 fun GoalOutcome.historyLabel(): String =

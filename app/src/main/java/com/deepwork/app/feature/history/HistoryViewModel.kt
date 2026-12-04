@@ -133,7 +133,7 @@ class HistoryViewModel
             previousFocusedDurationMs: Long,
             filter: HistoryFilter,
         ): HistoryComparison {
-            val periodName = if (filter == HistoryFilter.WEEK) "LAST WEEK" else "LAST MONTH"
+            val periodName = if (filter == HistoryFilter.WEEK) "last week" else "last month"
             return when {
                 currentFocusedDurationMs > previousFocusedDurationMs ->
                     HistoryComparison(
@@ -157,9 +157,9 @@ class HistoryViewModel
 
         private fun periodLabel(range: HistoryDateRange): String =
             when (selectedFilter) {
-                HistoryFilter.TODAY -> "TODAY"
-                HistoryFilter.WEEK -> "THIS WEEK"
-                HistoryFilter.MONTH -> "THIS MONTH"
+                HistoryFilter.TODAY -> "Today"
+                HistoryFilter.WEEK -> "This week"
+                HistoryFilter.MONTH -> "This month"
                 HistoryFilter.CUSTOM ->
                     if (range.startDate == range.endDate) {
                         range.startDate.format(DATE_FORMATTER)
