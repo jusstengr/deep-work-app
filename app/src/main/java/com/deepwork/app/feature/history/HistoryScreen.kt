@@ -502,10 +502,6 @@ private fun HistoryInsightsSection(uiState: HistoryUiState) {
     }
     HistorySectionGap()
     HistoryContentSection {
-        HistorySessionHabitsSection(metrics = uiState.metrics)
-    }
-    HistorySectionGap()
-    HistoryContentSection {
         HistoryGoalOutcomesSection(metrics = uiState.metrics)
     }
     HistorySectionGap()
@@ -548,16 +544,26 @@ private fun HistoryPeriodSummarySection(uiState: HistoryUiState) {
             value = HistoryDurationFormatter.format(uiState.metrics.focusedDurationMs),
             modifier = Modifier.weight(1f),
         )
-        Spacer(modifier = Modifier.width(DeepWorkSpacing.Medium))
+        Spacer(modifier = Modifier.width(DeepWorkSpacing.Large))
         HistoryMetric(
             label = "Protected time",
             value = HistoryDurationFormatter.format(uiState.metrics.protectedDurationMs),
             modifier = Modifier.weight(1f),
         )
-        Spacer(modifier = Modifier.width(DeepWorkSpacing.Medium))
+    }
+    Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))
+    Row(modifier = Modifier.fillMaxWidth()) {
         HistoryMetric(
             label = "Sessions",
             value = uiState.metrics.sessionCount.toString(),
+            modifier = Modifier.weight(1f),
+        )
+        Spacer(modifier = Modifier.width(DeepWorkSpacing.Large))
+        HistoryMetric(
+            label = "Average session",
+            value =
+                uiState.metrics.averageSessionDurationMs?.let(HistoryDurationFormatter::format)
+                    ?: "--",
             modifier = Modifier.weight(1f),
         )
     }
@@ -567,25 +573,6 @@ private fun HistoryPeriodSummarySection(uiState: HistoryUiState) {
             text = comparison.label,
             color = comparisonColor(comparison.direction),
             style = MaterialTheme.typography.labelMedium,
-        )
-    }
-}
-
-@Composable
-private fun HistorySessionHabitsSection(metrics: HistoryMetrics) {
-    HistorySectionTitle(title = "Session habits")
-    Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
-    Row(modifier = Modifier.fillMaxWidth()) {
-        HistoryMetric(
-            label = "Average session",
-            value = metrics.averageSessionDurationMs?.let(HistoryDurationFormatter::format) ?: "--",
-            modifier = Modifier.weight(1f),
-        )
-        Spacer(modifier = Modifier.width(DeepWorkSpacing.Large))
-        HistoryMetric(
-            label = "Blocked attempts",
-            value = metrics.blockedAttemptCount.toString(),
-            modifier = Modifier.weight(1f),
         )
     }
 }
@@ -632,13 +619,7 @@ private fun HistoryGoalOutcomesSection(metrics: HistoryMetrics) {
 private fun HistoryReflectionInsightsSection(metrics: HistoryMetrics) {
     val insights = metrics.reflectionInsights
     HistorySectionTitle(title = "Reflection insights")
-    Spacer(modifier = Modifier.height(DeepWorkSpacing.XSmall))
-    Text(
-        text = "${metrics.reflectedSessionCount} of ${metrics.sessionCount} sessions reflected",
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.bodyLarge,
-    )
-    Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))
+    Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
     Text(
         text = "Reported distractions",
         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -678,26 +659,36 @@ private fun HistoryReflectionInsightsSection(metrics: HistoryMetrics) {
         totalCount = metrics.reflectedSessionCount,
     )
     Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))
-    Text(
-        text = "Most common distraction",
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.labelMedium,
-    )
-    Spacer(modifier = Modifier.height(DeepWorkSpacing.XSmall))
     val mostCommonDistraction = insights.mostCommonDistraction
-    Text(
-        text = mostCommonDistraction ?: "No distraction reported yet.",
-        style = MaterialTheme.typography.bodyLarge,
-    )
-    if (mostCommonDistraction != null) {
-        Spacer(modifier = Modifier.height(DeepWorkSpacing.XSmall))
-        Text(
-            text =
-                "Reported in ${insights.mostCommonDistractionCount} " +
-                    if (insights.mostCommonDistractionCount == 1) "reflection" else "reflections",
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.labelMedium,
-        )
+    Row(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = "Top distraction",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelMedium,
+            )
+            Spacer(modifier = Modifier.height(DeepWorkSpacing.XSmall))
+            Text(
+                text =
+                    mostCommonDistraction?.let { distraction ->
+                        "$distraction (${insights.mostCommonDistractionCount}/${metrics.reflectedSessionCount})"
+                    } ?: "No distraction reported yet.",
+                style = MaterialTheme.typography.bodyLarge,
+            )
+        }
+        Spacer(modifier = Modifier.width(DeepWorkSpacing.Large))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = "Blocked attempts",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelMedium,
+            )
+            Spacer(modifier = Modifier.height(DeepWorkSpacing.XSmall))
+            Text(
+                text = metrics.blockedAttemptCount.toString(),
+                style = MaterialTheme.typography.titleLarge,
+            )
+        }
     }
 }
 
