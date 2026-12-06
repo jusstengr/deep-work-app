@@ -51,9 +51,9 @@ fun Session.historyStatusLabel(): String =
 
 fun GoalOutcome.historyLabel(): String =
     when (this) {
-        GoalOutcome.ACCOMPLISHED -> "ACCOMPLISHED"
-        GoalOutcome.PARTIAL -> "PARTLY ACCOMPLISHED"
-        GoalOutcome.NOT_ACCOMPLISHED -> "NOT ACCOMPLISHED"
+        GoalOutcome.ACCOMPLISHED -> "Accomplished"
+        GoalOutcome.PARTIAL -> "Partly accomplished"
+        GoalOutcome.NOT_ACCOMPLISHED -> "Not accomplished"
     }
 
 fun DistractionBucket.historyLabel(): String =
