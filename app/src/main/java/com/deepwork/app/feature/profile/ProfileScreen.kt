@@ -89,17 +89,17 @@ fun ProfileScreen(
                         .padding(top = DeepWorkSpacing.Medium),
             ) {
                 DeepWorkScreenHeader(featureName = "PROFILE")
-                Spacer(modifier = Modifier.height(DeepWorkSpacing.XLarge))
+                Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = Icons.Outlined.Person,
                         contentDescription = null,
                         modifier =
                             Modifier
-                                .size(56.dp)
+                                .size(48.dp)
                                 .clip(CircleShape)
                                 .background(Graphite)
-                                .padding(14.dp),
+                                .padding(13.dp),
                         tint = MaterialTheme.colorScheme.onSurface,
                     )
                     Column(modifier = Modifier.padding(start = DeepWorkSpacing.Medium)) {
@@ -107,7 +107,7 @@ fun ProfileScreen(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(DeepWorkSpacing.XXLarge))
+                Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
                 Text(
                     text = "Personal",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -97,7 +97,7 @@ fun HistoryScreen(
                         .deepWorkScreenContentPadding(),
             ) {
                 DeepWorkScreenHeader(featureName = "HISTORY")
-                Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
+                Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = Icons.Outlined.History,
