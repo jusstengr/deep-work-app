@@ -1,9 +1,7 @@
 package com.deepwork.app.feature.block
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,10 +12,7 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -35,16 +30,14 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.deepwork.app.core.ui.components.CompactTextField
 import com.deepwork.app.core.ui.components.DeepWorkScreenHeader
+import com.deepwork.app.core.ui.components.DeepWorkScreenSurface
 import com.deepwork.app.core.ui.components.DeepWorkSectionDivider
 import com.deepwork.app.core.ui.components.ManageAppsButton
 import com.deepwork.app.core.ui.components.ProtectionIndicatorTone
 import com.deepwork.app.core.ui.components.SelectableAppList
+import com.deepwork.app.core.ui.components.SelectableOptionRow
 import com.deepwork.app.core.ui.components.SlideToConfirm
-import com.deepwork.app.core.ui.theme.Black
 import com.deepwork.app.core.ui.theme.DeepWorkSpacing
-import com.deepwork.app.core.ui.theme.Graphite
-import com.deepwork.app.core.ui.theme.NearBlack
-import com.deepwork.app.core.ui.theme.White
 import com.deepwork.app.domain.model.ProtectionHealth
 import kotlinx.coroutines.flow.collect
 
@@ -79,10 +72,7 @@ fun QuickBlockScreen(
         }
     }
 
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = NearBlack,
-    ) {
+    DeepWorkScreenSurface {
         Column(
             modifier =
                 Modifier
@@ -171,35 +161,17 @@ fun QuickBlockScreen(
                     )
                 }
                 Spacer(modifier = Modifier.height(DeepWorkSpacing.Small))
-                Row(horizontalArrangement = Arrangement.spacedBy(DeepWorkSpacing.Small)) {
-                    QuickBlockDurationSelection.entries.forEach { selection ->
-                        val isSelected = uiState.durationSelection == selection
-                        OutlinedButton(
-                            onClick = {
-                                if (selection == QuickBlockDurationSelection.CUSTOM) {
-                                    shouldFocusCustomDuration = true
-                                }
-                                viewModel.selectDuration(selection)
-                            },
-                            modifier = Modifier.weight(1f),
-                            shape = MaterialTheme.shapes.small,
-                            border = BorderStroke(1.dp, if (isSelected) White else Graphite),
-                            contentPadding = PaddingValues(horizontal = 2.dp, vertical = 0.dp),
-                            colors =
-                                ButtonDefaults.outlinedButtonColors(
-                                    containerColor = if (isSelected) White else Black,
-                                    contentColor = if (isSelected) Black else White,
-                                ),
-                        ) {
-                            Text(
-                                text = selection.label,
-                                maxLines = 1,
-                                softWrap = false,
-                                style = MaterialTheme.typography.labelMedium,
-                            )
+                SelectableOptionRow(
+                    options = QuickBlockDurationSelection.entries,
+                    selectedOption = uiState.durationSelection,
+                    optionLabel = QuickBlockDurationSelection::label,
+                    onOptionSelected = { selection ->
+                        if (selection == QuickBlockDurationSelection.CUSTOM) {
+                            shouldFocusCustomDuration = true
                         }
-                    }
-                }
+                        viewModel.selectDuration(selection)
+                    },
+                )
                 if (uiState.durationSelection == QuickBlockDurationSelection.CUSTOM) {
                     Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
                     CompactTextField(

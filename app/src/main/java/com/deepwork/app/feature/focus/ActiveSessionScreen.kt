@@ -4,12 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -19,11 +15,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import com.deepwork.app.core.ui.components.DeepWorkPrimaryButton
 import com.deepwork.app.core.ui.components.DeepWorkScreenHeader
+import com.deepwork.app.core.ui.components.DeepWorkScreenSurface
 import com.deepwork.app.core.ui.components.deepWorkScreenContentPadding
 import com.deepwork.app.core.ui.theme.DeepWorkSpacing
-import com.deepwork.app.core.ui.theme.NearBlack
 
 @Composable
 fun ActiveSessionScreen(
@@ -45,10 +41,7 @@ fun ActiveSessionScreen(
         }
     }
 
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = NearBlack,
-    ) {
+    DeepWorkScreenSurface {
         Column(
             modifier =
                 Modifier
@@ -93,22 +86,11 @@ fun ActiveSessionScreen(
                 }
             }
             Column {
-                Button(
+                DeepWorkPrimaryButton(
                     onClick = { uiState.sessionId?.let(onQuitSession) },
                     enabled = uiState.sessionId != null,
-                    modifier = Modifier.fillMaxWidth().height(56.dp),
-                    shape = MaterialTheme.shapes.small,
-                    colors =
-                        ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary,
-                        ),
-                ) {
-                    Text(
-                        text = "End session",
-                        style = MaterialTheme.typography.labelMedium,
-                    )
-                }
+                    text = "End session",
+                )
             }
         }
     }

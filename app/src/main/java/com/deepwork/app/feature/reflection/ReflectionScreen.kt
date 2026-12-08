@@ -1,9 +1,7 @@
 package com.deepwork.app.feature.reflection
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,14 +13,12 @@ import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -37,12 +33,14 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.deepwork.app.core.ui.components.DeepWorkPrimaryButton
 import com.deepwork.app.core.ui.components.DeepWorkScreenHeader
+import com.deepwork.app.core.ui.components.DeepWorkScreenSurface
+import com.deepwork.app.core.ui.components.SelectableOptionRow
 import com.deepwork.app.core.ui.components.deepWorkScreenContentPadding
 import com.deepwork.app.core.ui.theme.Black
 import com.deepwork.app.core.ui.theme.DeepWorkSpacing
 import com.deepwork.app.core.ui.theme.Graphite
-import com.deepwork.app.core.ui.theme.NearBlack
 import com.deepwork.app.core.ui.theme.White
 import com.deepwork.app.domain.model.DistractionBucket
 import com.deepwork.app.domain.model.GoalOutcome
@@ -62,10 +60,7 @@ fun ReflectionScreen(
     val otherInputBringIntoViewRequester = remember { BringIntoViewRequester() }
     var shouldFocusOtherInput by rememberSaveable { mutableStateOf(false) }
 
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = NearBlack,
-    ) {
+    DeepWorkScreenSurface {
         Column(
             modifier =
                 Modifier
@@ -96,18 +91,10 @@ fun ReflectionScreen(
                         style = MaterialTheme.typography.bodyLarge,
                     )
                     Spacer(modifier = Modifier.weight(1f))
-                    Button(
+                    DeepWorkPrimaryButton(
                         onClick = onReturnToFocus,
-                        modifier = Modifier.fillMaxWidth().height(56.dp),
-                        shape = MaterialTheme.shapes.small,
-                        colors =
-                            ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.primary,
-                                contentColor = MaterialTheme.colorScheme.onPrimary,
-                            ),
-                    ) {
-                        Text("Back to Focus", style = MaterialTheme.typography.labelMedium)
-                    }
+                        text = "Back to Focus",
+                    )
                 }
 
                 else -> {
@@ -180,41 +167,19 @@ fun ReflectionScreen(
                             style = MaterialTheme.typography.labelMedium,
                         )
                         Spacer(modifier = Modifier.height(DeepWorkSpacing.Small))
-                        Row(horizontalArrangement = Arrangement.spacedBy(DeepWorkSpacing.Small)) {
-                            DistractionBucket.entries.forEach { bucket ->
-                                val selected = uiState.distractionBucket == bucket
-                                OutlinedButton(
-                                    onClick = { onDistractionBucketSelected(bucket) },
-                                    modifier = Modifier.weight(1f),
-                                    shape = MaterialTheme.shapes.small,
-                                    border = BorderStroke(1.dp, if (selected) White else Graphite),
-                                    contentPadding = PaddingValues(horizontal = 2.dp, vertical = 0.dp),
-                                    colors =
-                                        ButtonDefaults.outlinedButtonColors(
-                                            containerColor = if (selected) White else Black,
-                                            contentColor =
-                                                if (selected) {
-                                                    Black
-                                                } else {
-                                                    MaterialTheme.colorScheme.onSurface
-                                                },
-                                        ),
-                                ) {
-                                    Text(
-                                        text =
-                                            when (bucket) {
-                                                DistractionBucket.ZERO -> "0"
-                                                DistractionBucket.ONE -> "1"
-                                                DistractionBucket.TWO_THREE -> "2-3"
-                                                DistractionBucket.FOUR_PLUS -> "4+"
-                                            },
-                                        maxLines = 1,
-                                        softWrap = false,
-                                        style = MaterialTheme.typography.labelMedium,
-                                    )
+                        SelectableOptionRow(
+                            options = DistractionBucket.entries,
+                            selectedOption = uiState.distractionBucket,
+                            optionLabel = { bucket ->
+                                when (bucket) {
+                                    DistractionBucket.ZERO -> "0"
+                                    DistractionBucket.ONE -> "1"
+                                    DistractionBucket.TWO_THREE -> "2-3"
+                                    DistractionBucket.FOUR_PLUS -> "4+"
                                 }
-                            }
-                        }
+                            },
+                            onOptionSelected = onDistractionBucketSelected,
+                        )
                         Spacer(modifier = Modifier.height(DeepWorkSpacing.XLarge))
                         Text(
                             text = "What pulled you away? (optional)",
@@ -314,22 +279,11 @@ fun ReflectionScreen(
                         )
                     }
                     Spacer(modifier = Modifier.height(DeepWorkSpacing.Small))
-                    Button(
+                    DeepWorkPrimaryButton(
                         onClick = onSubmit,
                         enabled = uiState.canSubmit,
-                        modifier = Modifier.fillMaxWidth().height(56.dp),
-                        shape = MaterialTheme.shapes.small,
-                        colors =
-                            ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.primary,
-                                contentColor = MaterialTheme.colorScheme.onPrimary,
-                            ),
-                    ) {
-                        Text(
-                            text = if (uiState.isSaving) "Saving" else "Save reflection",
-                            style = MaterialTheme.typography.labelMedium,
-                        )
-                    }
+                        text = if (uiState.isSaving) "Saving" else "Save reflection",
+                    )
                 }
             }
         }

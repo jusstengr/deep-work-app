@@ -21,11 +21,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.deepwork.app.core.ui.components.DeepWorkScreenHeader
+import com.deepwork.app.core.ui.components.DeepWorkScreenSurface
 import com.deepwork.app.core.ui.components.deepWorkScreenContentPadding
 import com.deepwork.app.core.ui.theme.Black
 import com.deepwork.app.core.ui.theme.DeepWorkSpacing
 import com.deepwork.app.core.ui.theme.Graphite
-import com.deepwork.app.core.ui.theme.NearBlack
 
 @Composable
 fun QuickBlockDetailScreen(
@@ -38,10 +38,7 @@ fun QuickBlockDetailScreen(
         viewModel.loadQuickBlock(quickBlockId)
     }
 
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = NearBlack,
-    ) {
+    DeepWorkScreenSurface {
         Column(
             modifier =
                 Modifier

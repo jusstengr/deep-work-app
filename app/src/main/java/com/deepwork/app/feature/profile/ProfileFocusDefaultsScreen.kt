@@ -15,7 +15,6 @@ import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.DoNotDisturbOn
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -30,9 +29,9 @@ import androidx.compose.ui.unit.dp
 import com.deepwork.app.core.ui.components.CompactTextField
 import com.deepwork.app.core.ui.components.CompactToggle
 import com.deepwork.app.core.ui.components.DeepWorkScreenHeader
+import com.deepwork.app.core.ui.components.DeepWorkScreenSurface
 import com.deepwork.app.core.ui.components.deepWorkScreenContentPadding
 import com.deepwork.app.core.ui.theme.DeepWorkSpacing
-import com.deepwork.app.core.ui.theme.NearBlack
 
 @Composable
 fun ProfileFocusDefaultsScreen(viewModel: ProfileViewModel) {
@@ -44,10 +43,7 @@ fun ProfileFocusDefaultsScreen(viewModel: ProfileViewModel) {
     var quickBlockDurationInput by remember(settings.quickBlockDefaultDurationMinutes) {
         mutableStateOf(settings.quickBlockDefaultDurationMinutes.toString())
     }
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = NearBlack,
-    ) {
+    DeepWorkScreenSurface {
         Column(
             modifier =
                 Modifier

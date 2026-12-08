@@ -6,15 +6,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.deepwork.app.core.ui.components.DeepWorkPrimaryButton
+import com.deepwork.app.core.ui.components.DeepWorkScreenSurface
 import com.deepwork.app.core.ui.components.deepWorkScreenContentPadding
-import com.deepwork.app.core.ui.theme.NearBlack
 
 @Composable
 fun AccessibilityConsentScreen(
@@ -22,10 +22,7 @@ fun AccessibilityConsentScreen(
     onContinueToSettings: () -> Unit,
     onDone: () -> Unit,
 ) {
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = NearBlack,
-    ) {
+    DeepWorkScreenSurface {
         Column(
             modifier =
                 Modifier
@@ -49,13 +46,13 @@ fun AccessibilityConsentScreen(
             when (uiState.stage) {
                 AccessibilityConsentStage.VERIFYING -> Unit
                 AccessibilityConsentStage.AVAILABLE ->
-                    PrimaryActionButton(
+                    DeepWorkPrimaryButton(
                         text = "Done",
                         onClick = onDone,
                     )
 
                 AccessibilityConsentStage.UNAVAILABLE -> {
-                    PrimaryActionButton(
+                    DeepWorkPrimaryButton(
                         text = "Open accessibility settings",
                         onClick = onContinueToSettings,
                     )

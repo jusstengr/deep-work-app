@@ -8,25 +8,23 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.deepwork.app.core.ui.components.DeepWorkPrimaryButton
 import com.deepwork.app.core.ui.components.DeepWorkScreenHeader
+import com.deepwork.app.core.ui.components.DeepWorkScreenSurface
 import com.deepwork.app.core.ui.components.TypedPhraseField
 import com.deepwork.app.core.ui.components.deepWorkScreenContentPadding
 import com.deepwork.app.core.ui.theme.DeepWorkSpacing
 import com.deepwork.app.core.ui.theme.Graphite
-import com.deepwork.app.core.ui.theme.NearBlack
 import com.deepwork.app.core.ui.theme.White
 
 @Composable
@@ -39,10 +37,7 @@ fun QuitFrictionScreen(
     onQuitSession: () -> Unit,
     onReturnToSession: () -> Unit,
 ) {
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = NearBlack,
-    ) {
+    DeepWorkScreenSurface {
         Column(
             modifier =
                 Modifier
@@ -181,52 +176,25 @@ fun QuitFrictionScreen(
                 }
                 when (uiState.step) {
                     QuitFrictionStep.REASON ->
-                        Button(
+                        DeepWorkPrimaryButton(
                             onClick = onContinueFromReason,
                             enabled = uiState.canContinueFromReason,
-                            modifier = Modifier.fillMaxWidth().height(56.dp),
-                            shape = MaterialTheme.shapes.small,
-                            colors =
-                                ButtonDefaults.buttonColors(
-                                    containerColor = MaterialTheme.colorScheme.primary,
-                                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                                ),
-                        ) {
-                            Text("Continue", style = MaterialTheme.typography.labelMedium)
-                        }
+                            text = "Continue",
+                        )
 
                     QuitFrictionStep.CONFIRMATION ->
-                        Button(
+                        DeepWorkPrimaryButton(
                             onClick = onBeginCountdown,
                             enabled = uiState.canBeginCountdown,
-                            modifier = Modifier.fillMaxWidth().height(56.dp),
-                            shape = MaterialTheme.shapes.small,
-                            colors =
-                                ButtonDefaults.buttonColors(
-                                    containerColor = MaterialTheme.colorScheme.primary,
-                                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                                ),
-                        ) {
-                            Text("Continue", style = MaterialTheme.typography.labelMedium)
-                        }
+                            text = "Continue",
+                        )
 
                     QuitFrictionStep.COUNTDOWN ->
-                        Button(
+                        DeepWorkPrimaryButton(
                             onClick = onQuitSession,
                             enabled = uiState.canQuit,
-                            modifier = Modifier.fillMaxWidth().height(56.dp),
-                            shape = MaterialTheme.shapes.small,
-                            colors =
-                                ButtonDefaults.buttonColors(
-                                    containerColor = MaterialTheme.colorScheme.primary,
-                                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                                ),
-                        ) {
-                            Text(
-                                text = if (uiState.isQuitting) "Ending session" else "Quit session",
-                                style = MaterialTheme.typography.labelMedium,
-                            )
-                        }
+                            text = if (uiState.isQuitting) "Ending session" else "Quit session",
+                        )
                 }
                 Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
                 OutlinedButton(

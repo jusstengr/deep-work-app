@@ -1,8 +1,7 @@
-package com.deepwork.app.feature.onboarding.ui
+package com.deepwork.app.core.ui.components
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -12,13 +11,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun PrimaryActionButton(
+fun DeepWorkPrimaryButton(
     text: String,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
     Button(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth().height(56.dp).widthIn(max = 520.dp),
+        enabled = enabled,
+        modifier = modifier.fillMaxWidth().height(56.dp),
         shape = MaterialTheme.shapes.small,
         colors =
             ButtonDefaults.buttonColors(
