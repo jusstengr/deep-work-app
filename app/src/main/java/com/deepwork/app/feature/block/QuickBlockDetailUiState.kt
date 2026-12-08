@@ -6,5 +6,5 @@ data class QuickBlockDetailUiState(
     val isActive: Boolean = false,
     val remainingTime: String = "",
     val endsAtLabel: String = "",
-    val appLabels: List<String> = emptyList(),
+    val apps: List<QuickBlockDetailAppUiModel> = emptyList(),
 )

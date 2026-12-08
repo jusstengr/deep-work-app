@@ -1,7 +1,9 @@
 package com.deepwork.app.feature.block
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,11 +19,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.deepwork.app.core.ui.components.DeepWorkScreenHeader
 import com.deepwork.app.core.ui.components.DeepWorkScreenSurface
+import com.deepwork.app.core.ui.components.InstalledAppIcon
 import com.deepwork.app.core.ui.components.deepWorkScreenContentPadding
 import com.deepwork.app.core.ui.theme.Black
 import com.deepwork.app.core.ui.theme.DeepWorkSpacing
@@ -100,9 +104,8 @@ fun QuickBlockDetailScreen(
                         border = BorderStroke(1.dp, Graphite),
                     ) {
                         Column {
-                            uiState.appLabels.forEachIndexed { index, appLabel ->
-                                Text(
-                                    text = appLabel,
+                            uiState.apps.forEachIndexed { index, app ->
+                                Row(
                                     modifier =
                                         Modifier
                                             .fillMaxWidth()
@@ -110,9 +113,16 @@ fun QuickBlockDetailScreen(
                                                 horizontal = DeepWorkSpacing.Medium,
                                                 vertical = DeepWorkSpacing.Small,
                                             ),
-                                    style = MaterialTheme.typography.bodyLarge,
-                                )
-                                if (index < uiState.appLabels.lastIndex) {
+                                    horizontalArrangement = Arrangement.spacedBy(DeepWorkSpacing.Medium),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    InstalledAppIcon(packageName = app.packageName)
+                                    Text(
+                                        text = app.label,
+                                        style = MaterialTheme.typography.bodyLarge,
+                                    )
+                                }
+                                if (index < uiState.apps.lastIndex) {
                                     HorizontalDivider(color = Graphite)
                                 }
                             }

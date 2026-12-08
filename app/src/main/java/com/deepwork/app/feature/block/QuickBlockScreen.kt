@@ -192,13 +192,17 @@ fun QuickBlockScreen(
                         }
                     }
                 }
-                Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))
-                Text(
-                    text = "Blocked apps stay blocked until the time ends.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-                Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
+                if (hasActiveQuickBlock) {
+                    Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
+                } else {
+                    Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))
+                    Text(
+                        text = "Blocked apps stay blocked until the time ends.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                    Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
+                }
                 uiState.startError?.let { error ->
                     Text(
                         text = error,
@@ -221,7 +225,16 @@ fun QuickBlockScreen(
                             uiState.selectedPackageNames.isNotEmpty() &&
                             (uiState.durationMinutes ?: 0) > 0,
                 )
-                Spacer(modifier = Modifier.height(DeepWorkSpacing.XLarge))
+                Spacer(
+                    modifier =
+                        Modifier.height(
+                            if (hasActiveQuickBlock) {
+                                DeepWorkSpacing.Medium
+                            } else {
+                                DeepWorkSpacing.XLarge
+                            },
+                        ),
+                )
             }
             if (hasActiveQuickBlock) {
                 DeepWorkSectionDivider()

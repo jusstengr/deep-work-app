@@ -89,9 +89,12 @@ class QuickBlockDetailViewModel
                             epochMs = currentQuickBlock.endsAtEpochMs,
                             zoneId = clock.zoneId(),
                         ),
-                    appLabels =
+                    apps =
                         currentQuickBlock.blockedApps.map { packageName ->
-                            installedAppsByPackage[packageName]?.label ?: "Unavailable app"
+                            QuickBlockDetailAppUiModel(
+                                packageName = packageName,
+                                label = installedAppsByPackage[packageName]?.label ?: "Unavailable app",
+                            )
                         },
                 )
         }
