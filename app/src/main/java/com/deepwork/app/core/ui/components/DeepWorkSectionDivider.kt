@@ -1,4 +1,4 @@
-package com.deepwork.app.feature.profile
+package com.deepwork.app.core.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Spacer
@@ -10,10 +10,10 @@ import androidx.compose.ui.unit.dp
 import com.deepwork.app.core.ui.theme.Graphite
 
 @Composable
-fun ProfileSectionGap() {
+fun DeepWorkSectionDivider(modifier: Modifier = Modifier) {
     Spacer(
         modifier =
-            Modifier
+            modifier
                 .fillMaxWidth()
                 .height(5.dp)
                 .background(Graphite),

@@ -37,6 +37,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.deepwork.app.core.ui.components.DeepWorkScreenHeader
+import com.deepwork.app.core.ui.components.DeepWorkSectionDivider
 import com.deepwork.app.core.ui.theme.DeepWorkSpacing
 import com.deepwork.app.core.ui.theme.NearBlack
 import com.deepwork.app.core.ui.theme.ProtectionGreen
@@ -113,7 +114,7 @@ fun ProfileProtectionScreen(
                 )
             }
 
-            ProfileSectionGap()
+            DeepWorkSectionDivider()
 
             Column(
                 modifier =

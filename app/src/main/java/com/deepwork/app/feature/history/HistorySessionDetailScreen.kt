@@ -1,6 +1,5 @@
 package com.deepwork.app.feature.history
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,11 +16,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.deepwork.app.core.ui.components.DeepWorkScreenHeader
+import com.deepwork.app.core.ui.components.DeepWorkSectionDivider
 import com.deepwork.app.core.ui.theme.DeepWorkSpacing
-import com.deepwork.app.core.ui.theme.Graphite
 import com.deepwork.app.core.ui.theme.NearBlack
 
 @Composable
@@ -98,13 +96,7 @@ fun HistorySessionDetailScreen(
                         Spacer(modifier = Modifier.height(DeepWorkSpacing.XSmall))
                         HistorySessionStatusSummary(session = session)
                     }
-                    Spacer(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .height(5.dp)
-                                .background(Graphite),
-                    )
+                    DeepWorkSectionDivider()
                     Column(
                         modifier =
                             Modifier
@@ -131,13 +123,7 @@ fun HistorySessionDetailScreen(
                             showDivider = false,
                         )
                     }
-                    Spacer(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .height(5.dp)
-                                .background(Graphite),
-                    )
+                    DeepWorkSectionDivider()
                     Column(
                         modifier =
                             Modifier

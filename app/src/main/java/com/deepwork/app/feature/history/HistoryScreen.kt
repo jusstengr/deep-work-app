@@ -53,6 +53,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.deepwork.app.core.ui.components.DeepWorkScreenHeader
+import com.deepwork.app.core.ui.components.DeepWorkSectionDivider
 import com.deepwork.app.core.ui.components.deepWorkScreenContentPadding
 import com.deepwork.app.core.ui.theme.Black
 import com.deepwork.app.core.ui.theme.DeepWorkSpacing
@@ -143,7 +144,7 @@ fun HistoryScreen(
                 }
                 Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
             }
-            HistorySectionGap()
+            DeepWorkSectionDivider()
             HorizontalPager(
                 state = pagerState,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -496,15 +497,15 @@ private fun HistoryInsightsSection(uiState: HistoryUiState) {
     HistoryContentSection {
         HistoryStreakSection(streak = uiState.streak)
     }
-    HistorySectionGap()
+    DeepWorkSectionDivider()
     HistoryContentSection {
         HistoryPeriodSummarySection(uiState = uiState)
     }
-    HistorySectionGap()
+    DeepWorkSectionDivider()
     HistoryContentSection {
         HistoryGoalOutcomesSection(metrics = uiState.metrics)
     }
-    HistorySectionGap()
+    DeepWorkSectionDivider()
     HistoryContentSection {
         HistoryReflectionInsightsSection(metrics = uiState.metrics)
     }
@@ -791,17 +792,6 @@ private fun HistoryContentSection(content: @Composable ColumnScope.() -> Unit) {
                 .fillMaxWidth()
                 .padding(horizontal = DeepWorkSpacing.Large, vertical = DeepWorkSpacing.Medium),
         content = content,
-    )
-}
-
-@Composable
-private fun HistorySectionGap() {
-    Spacer(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .height(5.dp)
-                .background(Graphite),
     )
 }
 

@@ -40,6 +40,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.deepwork.app.core.ui.components.DeepWorkScreenHeader
+import com.deepwork.app.core.ui.components.DeepWorkSectionDivider
 import com.deepwork.app.core.ui.theme.DeepWorkSpacing
 import com.deepwork.app.core.ui.theme.Graphite
 import com.deepwork.app.core.ui.theme.NearBlack
@@ -125,7 +126,7 @@ fun ProfileScreen(
                 Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
             }
 
-            ProfileSectionGap()
+            DeepWorkSectionDivider()
 
             Column(
                 modifier =
@@ -170,7 +171,7 @@ fun ProfileScreen(
                 )
             }
 
-            ProfileSectionGap()
+            DeepWorkSectionDivider()
 
             Column(
                 modifier =
@@ -213,7 +214,7 @@ fun ProfileScreen(
                 )
             }
 
-            ProfileSectionGap()
+            DeepWorkSectionDivider()
 
             Column(
                 modifier =
