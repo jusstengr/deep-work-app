@@ -18,6 +18,7 @@ fun ManageAppsButton(
     onClick: () -> Unit,
     height: Dp = 44.dp,
     modifier: Modifier = Modifier,
+    label: String = "Manage apps",
 ) {
     OutlinedButton(
         onClick = onClick,
@@ -26,6 +27,6 @@ fun ManageAppsButton(
         border = BorderStroke(1.dp, MutedGray),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = White),
     ) {
-        Text("Manage apps", style = MaterialTheme.typography.labelMedium)
+        Text(label, style = MaterialTheme.typography.labelMedium)
     }
 }

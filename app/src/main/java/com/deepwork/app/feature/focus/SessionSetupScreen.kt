@@ -1,6 +1,7 @@
 package com.deepwork.app.feature.focus
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,6 +14,10 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -31,15 +36,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.deepwork.app.core.ui.components.CompactTextField
 import com.deepwork.app.core.ui.components.CompactToggle
 import com.deepwork.app.core.ui.components.DeepWorkScreenHeader
 import com.deepwork.app.core.ui.components.DeepWorkScreenSurface
-import com.deepwork.app.core.ui.components.ManageAppsButton
 import com.deepwork.app.core.ui.components.ProtectionPreconditionDialog
-import com.deepwork.app.core.ui.components.SelectableAppList
 import com.deepwork.app.core.ui.components.SelectableOptionRow
 import com.deepwork.app.core.ui.components.SlideToConfirm
 import com.deepwork.app.core.ui.components.deepWorkScreenContentPadding
@@ -63,6 +67,8 @@ fun SessionSetupScreen(
     val customDurationBringIntoViewRequester = remember { BringIntoViewRequester() }
     val scrollState = rememberScrollState()
     var shouldFocusCustomDuration by rememberSaveable { mutableStateOf(false) }
+    var showAppBlockingSheet by rememberSaveable { mutableStateOf(false) }
+    var enableAppBlockingAfterSheet by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(viewModel) {
         viewModel.navigation.collect { navigation ->
@@ -150,67 +156,77 @@ fun SessionSetupScreen(
                 }
             }
             Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Text(
-                    text = "BLOCK FOR THIS SESSION (OPTIONAL)",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.labelMedium,
-                )
-                Text(
-                    text = "${uiState.selectedBlockedPackages.size} / ${uiState.savedBlockApps.size}",
-                    style = MaterialTheme.typography.labelMedium,
-                )
-            }
+            Text(
+                text = "Focus support",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelMedium,
+            )
             Spacer(modifier = Modifier.height(DeepWorkSpacing.Small))
-            if (uiState.savedBlockApps.isEmpty()) {
-                Column {
-                    Text(
-                        text = "NO SAVED APPS YET",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.labelMedium,
-                    )
-                    Spacer(modifier = Modifier.height(DeepWorkSpacing.Small))
-                    ManageAppsButton(
-                        onClick = onManageBlockedApps,
-                        height = 48.dp,
-                    )
-                }
-            } else {
-                SelectableAppList(
-                    apps = uiState.savedBlockApps,
-                    selectedPackageNames = uiState.selectedBlockedPackages,
-                    onToggleApp = viewModel::toggleBlockedPackage,
-                )
-                Spacer(modifier = Modifier.height(DeepWorkSpacing.Small))
-                ManageAppsButton(onClick = onManageBlockedApps)
-            }
-            Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = Black,
                 shape = MaterialTheme.shapes.small,
                 border = BorderStroke(1.dp, Graphite),
             ) {
-                Row(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .height(48.dp)
-                            .padding(horizontal = DeepWorkSpacing.Medium),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = "Do Not Disturb",
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
-                    CompactToggle(
-                        checked = uiState.notificationProtectionEnabled,
-                        onCheckedChange = viewModel::setNotificationProtectionEnabled,
-                    )
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .height(48.dp)
+                                .clickable { showAppBlockingSheet = true }
+                                .padding(horizontal = DeepWorkSpacing.Medium),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = "App blocking",
+                            modifier = Modifier.weight(1f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                        Text(
+                            text = "${uiState.selectedBlockedPackages.size} selected",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelMedium,
+                        )
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = "Edit apps to block",
+                            modifier = Modifier.padding(start = DeepWorkSpacing.Small),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        CompactToggle(
+                            checked = uiState.appBlockingEnabled,
+                            onCheckedChange = { enabled ->
+                                if (enabled && uiState.selectedBlockedPackages.isEmpty()) {
+                                    enableAppBlockingAfterSheet = true
+                                    showAppBlockingSheet = true
+                                } else {
+                                    viewModel.setAppBlockingEnabled(enabled)
+                                }
+                            },
+                        )
+                    }
+                    HorizontalDivider(color = Graphite)
+                    Row(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .height(48.dp)
+                                .padding(horizontal = DeepWorkSpacing.Medium),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = "Do Not Disturb",
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                        CompactToggle(
+                            checked = uiState.notificationProtectionEnabled,
+                            onCheckedChange = viewModel::setNotificationProtectionEnabled,
+                        )
+                    }
                 }
             }
             Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))
@@ -238,6 +254,30 @@ fun SessionSetupScreen(
             onOpenAppBlockingRepair = onOpenAppBlockingRepair,
             onOpenDndAccess = onOpenDndAccess,
             onRequestNotificationPermission = onRequestNotificationPermission,
+        )
+    }
+
+    if (showAppBlockingSheet) {
+        SessionAppBlockingSheet(
+            apps = uiState.savedBlockApps,
+            selectedPackageNames = uiState.selectedBlockedPackages,
+            onDismiss = {
+                enableAppBlockingAfterSheet = false
+                showAppBlockingSheet = false
+            },
+            onApplySelection = { selectedPackageNames ->
+                viewModel.setSelectedBlockedPackages(
+                    packageNames = selectedPackageNames,
+                    enableAppBlocking = enableAppBlockingAfterSheet,
+                )
+                enableAppBlockingAfterSheet = false
+                showAppBlockingSheet = false
+            },
+            onManageSavedApps = {
+                enableAppBlockingAfterSheet = false
+                showAppBlockingSheet = false
+                onManageBlockedApps()
+            },
         )
     }
 }

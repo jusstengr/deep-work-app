@@ -10,6 +10,7 @@ data class SessionSetupUiState(
     val savedBlockApps: List<InstalledApp> = emptyList(),
     val savedBlockPackageNames: Set<String> = emptySet(),
     val selectedBlockedPackages: Set<String> = emptySet(),
+    val appBlockingEnabled: Boolean = false,
     val notificationProtectionEnabled: Boolean = false,
     val unavailablePreconditions: List<ProtectionPrecondition> = emptyList(),
     val startError: String? = null,

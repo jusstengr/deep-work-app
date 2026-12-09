@@ -75,13 +75,29 @@ class SessionSetupViewModel
             }
         }
 
-        fun toggleBlockedPackage(packageName: String) {
+        fun setSelectedBlockedPackages(
+            packageNames: Set<String>,
+            enableAppBlocking: Boolean = false,
+        ) {
             state.update { current ->
-                val selectedPackages = current.selectedBlockedPackages.toMutableSet()
-                if (!selectedPackages.add(packageName)) {
-                    selectedPackages.remove(packageName)
-                }
-                current.copy(selectedBlockedPackages = selectedPackages)
+                val selectedPackages = packageNames.intersect(current.savedBlockPackageNames)
+                current.copy(
+                    selectedBlockedPackages = selectedPackages,
+                    appBlockingEnabled =
+                        if (enableAppBlocking) {
+                            selectedPackages.isNotEmpty()
+                        } else {
+                            current.appBlockingEnabled && selectedPackages.isNotEmpty()
+                        },
+                )
+            }
+        }
+
+        fun setAppBlockingEnabled(enabled: Boolean) {
+            state.update { current ->
+                current.copy(
+                    appBlockingEnabled = enabled && current.selectedBlockedPackages.isNotEmpty(),
+                )
             }
         }
 
@@ -113,7 +129,12 @@ class SessionSetupViewModel
                             StartSessionCommand(
                                 goal = current.goal,
                                 plannedDurationMs = plannedDurationMinutes * MILLIS_PER_MINUTE,
-                                blockedApps = current.selectedBlockedPackages,
+                                blockedApps =
+                                    if (current.appBlockingEnabled) {
+                                        current.selectedBlockedPackages
+                                    } else {
+                                        emptySet()
+                                    },
                                 notificationProtectionEnabled = current.notificationProtectionEnabled,
                                 bootId = bootIdProvider.currentBootId(),
                                 allowUnavailableProtection = allowUnavailableProtection,
@@ -188,6 +209,15 @@ class SessionSetupViewModel
                         } else {
                             availablePackages
                         },
+                    appBlockingEnabled =
+                        current.appBlockingEnabled &&
+                            (
+                                if (current.hasLoadedSavedApps) {
+                                    current.selectedBlockedPackages.intersect(availablePackages)
+                                } else {
+                                    availablePackages
+                                }
+                            ).isNotEmpty(),
                     hasLoadedSavedApps = true,
                 )
             }
@@ -203,6 +233,9 @@ class SessionSetupViewModel
                         current.copy(
                             savedBlockApps = availablePackages.mapNotNull(installedAppsByPackage::get),
                             selectedBlockedPackages = current.selectedBlockedPackages.intersect(availablePackages),
+                            appBlockingEnabled =
+                                current.appBlockingEnabled &&
+                                    current.selectedBlockedPackages.intersect(availablePackages).isNotEmpty(),
                         )
                     }
                 } catch (_: Exception) {
