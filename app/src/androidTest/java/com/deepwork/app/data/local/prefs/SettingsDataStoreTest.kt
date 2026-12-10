@@ -51,9 +51,10 @@ class SettingsDataStoreTest {
                 Settings(
                     userName = "Aditya",
                     themeMode = ThemeMode.SYSTEM,
-                    defaultDurationMinutes = 90,
+                    deepWorkPresetMinutes = listOf(25, 55, 95),
+                    appBlockingDefault = true,
                     notificationProtectionDefault = true,
-                    quickBlockDefaultDurationMinutes = 30,
+                    quickBlockPresetMinutes = listOf(30, 70, 130),
                     accessibilityConsentAt = 1_000,
                     accessibilityDisclosureVersion = 2,
                     oemGuidanceAcknowledged = true,

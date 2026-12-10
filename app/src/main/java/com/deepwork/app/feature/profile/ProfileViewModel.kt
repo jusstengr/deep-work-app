@@ -72,21 +72,41 @@ class ProfileViewModel
             updateSettings { it.copy(themeMode = themeMode) }
         }
 
-        fun updateDefaultDuration(minutes: Int) {
-            updateSettings {
-                it.copy(
-                    defaultDurationMinutes = minutes.coerceIn(MIN_DURATION_MINUTES, MAX_DURATION_MINUTES),
+        fun updateDeepWorkPreset(
+            index: Int,
+            minutes: Int,
+        ) {
+            updateSettings { settings ->
+                settings.copy(
+                    deepWorkPresetMinutes =
+                        settings.deepWorkPresetMinutes.withUpdatedPreset(
+                            index = index,
+                            minutes = minutes,
+                        ),
                 )
             }
+        }
+
+        fun updateAppBlockingDefault(enabled: Boolean) {
+            updateSettings { it.copy(appBlockingDefault = enabled) }
         }
 
         fun updateNotificationProtectionDefault(enabled: Boolean) {
             updateSettings { it.copy(notificationProtectionDefault = enabled) }
         }
 
-        fun updateQuickBlockDefaultDuration(minutes: Int) {
-            updateSettings {
-                it.copy(quickBlockDefaultDurationMinutes = minutes.coerceIn(MIN_DURATION_MINUTES, MAX_DURATION_MINUTES))
+        fun updateQuickBlockPreset(
+            index: Int,
+            minutes: Int,
+        ) {
+            updateSettings { settings ->
+                settings.copy(
+                    quickBlockPresetMinutes =
+                        settings.quickBlockPresetMinutes.withUpdatedPreset(
+                            index = index,
+                            minutes = minutes,
+                        ),
+                )
             }
         }
 
@@ -118,7 +138,18 @@ class ProfileViewModel
 
         private companion object {
             const val STOP_TIMEOUT_MS = 5_000L
-            const val MIN_DURATION_MINUTES = 1
-            const val MAX_DURATION_MINUTES = 24 * 60
         }
     }
+
+private fun List<Int>.withUpdatedPreset(
+    index: Int,
+    minutes: Int,
+): List<Int> {
+    if (index !in indices) {
+        return this
+    }
+    return toMutableList().apply { this[index] = minutes.coerceIn(MIN_DURATION_MINUTES, MAX_DURATION_MINUTES) }
+}
+
+private const val MIN_DURATION_MINUTES = 5
+private const val MAX_DURATION_MINUTES = 24 * 60

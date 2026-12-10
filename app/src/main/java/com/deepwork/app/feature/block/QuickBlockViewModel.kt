@@ -104,10 +104,14 @@ class QuickBlockViewModel
             }
         }
 
-        fun selectDuration(selection: QuickBlockDurationSelection) {
+        fun selectDurationPreset(index: Int) {
             state.update { current ->
+                if (index !in current.durationPresetMinutes.indices) {
+                    return@update current
+                }
                 current.copy(
-                    durationSelection = selection,
+                    selectedDurationPresetIndex = index,
+                    customDurationMinutes = null,
                     startError = null,
                 )
             }
@@ -116,8 +120,7 @@ class QuickBlockViewModel
         fun setCustomDuration(minutes: Int) {
             state.update { current ->
                 current.copy(
-                    durationSelection = QuickBlockDurationSelection.CUSTOM,
-                    customDurationMinutes = minutes.coerceIn(MIN_DURATION_MINUTES, MAX_DURATION_MINUTES).toString(),
+                    customDurationMinutes = minutes.coerceIn(MIN_DURATION_MINUTES, MAX_DURATION_MINUTES),
                     startError = null,
                 )
             }
@@ -212,25 +215,20 @@ class QuickBlockViewModel
         private fun applyDefaultsIfNeeded(settings: com.deepwork.app.domain.model.Settings) {
             state.update { current ->
                 if (current.hasAppliedDefaults) {
-                    current
+                    current.copy(
+                        durationPresetMinutes = settings.quickBlockPresetMinutes,
+                        selectedDurationPresetIndex =
+                            current.selectedDurationPresetIndex.coerceIn(settings.quickBlockPresetMinutes.indices),
+                    )
                 } else {
                     current.copy(
-                        durationSelection = defaultDurationSelection(settings.quickBlockDefaultDurationMinutes),
-                        customDurationMinutes =
-                            if (settings.quickBlockDefaultDurationMinutes in PRESET_DURATION_MINUTES) {
-                                ""
-                            } else {
-                                settings.quickBlockDefaultDurationMinutes.toString()
-                            },
+                        durationPresetMinutes = settings.quickBlockPresetMinutes,
+                        selectedDurationPresetIndex = FIRST_PRESET_INDEX,
                         hasAppliedDefaults = true,
                     )
                 }
             }
         }
-
-        private fun defaultDurationSelection(minutes: Int): QuickBlockDurationSelection =
-            QuickBlockDurationSelection.entries.firstOrNull { it.minutes == minutes }
-                ?: QuickBlockDurationSelection.CUSTOM
 
         private fun QuickBlock.remainingDurationMs(): Long {
             val isCurrentBoot = bootId != null && bootId == bootIdProvider.currentBootId()
@@ -269,11 +267,10 @@ class QuickBlockViewModel
         }
 
         private companion object {
+            const val FIRST_PRESET_INDEX = 0
             const val MIN_DURATION_MINUTES = 1
             const val MAX_DURATION_MINUTES = 24 * 60
             const val MILLIS_PER_MINUTE = 60_000L
             const val TICK_INTERVAL_MS = 1_000L
-            val PRESET_DURATION_MINUTES =
-                QuickBlockDurationSelection.entries.mapNotNull(QuickBlockDurationSelection::minutes).toSet()
         }
     }

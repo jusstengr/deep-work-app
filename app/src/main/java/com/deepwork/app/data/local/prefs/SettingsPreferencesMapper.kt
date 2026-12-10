@@ -10,12 +10,30 @@ fun Preferences.toSettings(): Settings =
     Settings(
         userName = this[SettingsPreferenceKeys.userName],
         themeMode = this[SettingsPreferenceKeys.themeMode].toThemeMode(),
-        defaultDurationMinutes = this[SettingsPreferenceKeys.defaultDurationMinutes] ?: 25,
+        deepWorkPresetMinutes =
+            listOf(
+                this[SettingsPreferenceKeys.deepWorkPresetOneMinutes]
+                    ?: this[SettingsPreferenceKeys.legacyDefaultDurationMinutes]
+                    ?: Settings.DEFAULT_DEEP_WORK_PRESET_MINUTES[0],
+                this[SettingsPreferenceKeys.deepWorkPresetTwoMinutes]
+                    ?: Settings.DEFAULT_DEEP_WORK_PRESET_MINUTES[1],
+                this[SettingsPreferenceKeys.deepWorkPresetThreeMinutes]
+                    ?: Settings.DEFAULT_DEEP_WORK_PRESET_MINUTES[2],
+            ),
         defaultGoalBehavior = this[SettingsPreferenceKeys.defaultGoalBehavior].toDefaultGoalBehavior(),
+        appBlockingDefault = this[SettingsPreferenceKeys.appBlockingDefault] ?: false,
         notificationProtectionDefault =
             this[SettingsPreferenceKeys.notificationProtectionDefault] ?: false,
-        quickBlockDefaultDurationMinutes =
-            this[SettingsPreferenceKeys.quickBlockDefaultDurationMinutes] ?: 30,
+        quickBlockPresetMinutes =
+            listOf(
+                this[SettingsPreferenceKeys.quickBlockPresetOneMinutes]
+                    ?: this[SettingsPreferenceKeys.legacyQuickBlockDefaultDurationMinutes]
+                    ?: Settings.DEFAULT_QUICK_BLOCK_PRESET_MINUTES[0],
+                this[SettingsPreferenceKeys.quickBlockPresetTwoMinutes]
+                    ?: Settings.DEFAULT_QUICK_BLOCK_PRESET_MINUTES[1],
+                this[SettingsPreferenceKeys.quickBlockPresetThreeMinutes]
+                    ?: Settings.DEFAULT_QUICK_BLOCK_PRESET_MINUTES[2],
+            ),
         accessibilityConsentAt = this[SettingsPreferenceKeys.accessibilityConsentAt],
         accessibilityDisclosureVersion =
             this[SettingsPreferenceKeys.accessibilityDisclosureVersion] ?: 0,
@@ -26,11 +44,17 @@ fun Preferences.toSettings(): Settings =
 fun MutablePreferences.write(settings: Settings) {
     writeNullable(SettingsPreferenceKeys.userName, settings.userName)
     this[SettingsPreferenceKeys.themeMode] = settings.themeMode.name
-    this[SettingsPreferenceKeys.defaultDurationMinutes] = settings.defaultDurationMinutes
+    this[SettingsPreferenceKeys.deepWorkPresetOneMinutes] = settings.deepWorkPresetMinutes[0]
+    this[SettingsPreferenceKeys.deepWorkPresetTwoMinutes] = settings.deepWorkPresetMinutes[1]
+    this[SettingsPreferenceKeys.deepWorkPresetThreeMinutes] = settings.deepWorkPresetMinutes[2]
+    remove(SettingsPreferenceKeys.legacyDefaultDurationMinutes)
     this[SettingsPreferenceKeys.defaultGoalBehavior] = settings.defaultGoalBehavior.name
+    this[SettingsPreferenceKeys.appBlockingDefault] = settings.appBlockingDefault
     this[SettingsPreferenceKeys.notificationProtectionDefault] = settings.notificationProtectionDefault
-    this[SettingsPreferenceKeys.quickBlockDefaultDurationMinutes] =
-        settings.quickBlockDefaultDurationMinutes
+    this[SettingsPreferenceKeys.quickBlockPresetOneMinutes] = settings.quickBlockPresetMinutes[0]
+    this[SettingsPreferenceKeys.quickBlockPresetTwoMinutes] = settings.quickBlockPresetMinutes[1]
+    this[SettingsPreferenceKeys.quickBlockPresetThreeMinutes] = settings.quickBlockPresetMinutes[2]
+    remove(SettingsPreferenceKeys.legacyQuickBlockDefaultDurationMinutes)
     writeNullable(SettingsPreferenceKeys.accessibilityConsentAt, settings.accessibilityConsentAt)
     this[SettingsPreferenceKeys.accessibilityDisclosureVersion] = settings.accessibilityDisclosureVersion
     this[SettingsPreferenceKeys.oemGuidanceAcknowledged] = settings.oemGuidanceAcknowledged

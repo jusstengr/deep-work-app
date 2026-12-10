@@ -38,8 +38,8 @@ import com.deepwork.app.core.ui.components.CompactToggle
 import com.deepwork.app.core.ui.components.DeepWorkScreenHeader
 import com.deepwork.app.core.ui.components.DeepWorkScreenSurface
 import com.deepwork.app.core.ui.components.DurationPickerBottomSheet
+import com.deepwork.app.core.ui.components.DurationPresetSelector
 import com.deepwork.app.core.ui.components.ProtectionPreconditionDialog
-import com.deepwork.app.core.ui.components.SelectableOptionRow
 import com.deepwork.app.core.ui.components.SlideToConfirm
 import com.deepwork.app.core.ui.components.deepWorkScreenContentPadding
 import com.deepwork.app.core.ui.components.formatDurationMinutes
@@ -119,17 +119,14 @@ fun SessionSetupScreen(
                 )
             }
             Spacer(modifier = Modifier.height(DeepWorkSpacing.Small))
-            SelectableOptionRow(
-                options = SessionDurationSelection.entries,
-                selectedOption = uiState.durationSelection,
-                optionLabel = SessionDurationSelection::label,
-                onOptionSelected = { selection ->
-                    if (selection == SessionDurationSelection.CUSTOM) {
-                        durationPickerInitialMinutes = uiState.plannedDurationMinutes ?: 25
-                        showDurationPicker = true
-                    } else {
-                        viewModel.selectDuration(selection)
-                    }
+            DurationPresetSelector(
+                presetMinutes = uiState.durationPresetMinutes,
+                selectedPresetIndex = uiState.selectedDurationPresetIndex,
+                isCustomDurationSelected = uiState.isCustomDurationSelected,
+                onPresetSelected = viewModel::selectDurationPreset,
+                onCustomSelected = {
+                    durationPickerInitialMinutes = uiState.plannedDurationMinutes ?: 25
+                    showDurationPicker = true
                 },
             )
             Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))

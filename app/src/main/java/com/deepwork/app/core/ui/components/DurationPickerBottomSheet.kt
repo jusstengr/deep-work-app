@@ -39,6 +39,7 @@ fun DurationPickerBottomSheet(
     initialDurationMinutes: Int,
     onDismiss: () -> Unit,
     onDurationSelected: (Int) -> Unit,
+    title: String = "Custom duration",
 ) {
     var selectedMinutes by rememberSaveable(initialDurationMinutes) {
         mutableIntStateOf(initialDurationMinutes.coerceIn(MIN_DURATION_MINUTES, MAX_DURATION_MINUTES))
@@ -60,7 +61,7 @@ fun DurationPickerBottomSheet(
                     ),
         ) {
             Text(
-                text = "Custom duration",
+                text = title,
                 style = MaterialTheme.typography.titleMedium,
             )
             Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))

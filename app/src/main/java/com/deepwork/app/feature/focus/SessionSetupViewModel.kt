@@ -57,10 +57,14 @@ class SessionSetupViewModel
             state.update { current -> current.copy(goal = value, startError = null) }
         }
 
-        fun selectDuration(selection: SessionDurationSelection) {
+        fun selectDurationPreset(index: Int) {
             state.update { current ->
+                if (index !in current.durationPresetMinutes.indices) {
+                    return@update current
+                }
                 current.copy(
-                    durationSelection = selection,
+                    selectedDurationPresetIndex = index,
+                    customDurationMinutes = null,
                     startError = null,
                 )
             }
@@ -69,8 +73,7 @@ class SessionSetupViewModel
         fun setCustomDuration(minutes: Int) {
             state.update { current ->
                 current.copy(
-                    durationSelection = SessionDurationSelection.CUSTOM,
-                    customDurationMinutes = minutes.coerceIn(MIN_DURATION_MINUTES, MAX_DURATION_MINUTES).toString(),
+                    customDurationMinutes = minutes.coerceIn(MIN_DURATION_MINUTES, MAX_DURATION_MINUTES),
                     startError = null,
                 )
             }
@@ -181,16 +184,16 @@ class SessionSetupViewModel
         private fun applyDefaultsIfNeeded(settings: com.deepwork.app.domain.model.Settings) {
             state.update { current ->
                 if (current.hasAppliedDefaults) {
-                    current
+                    current.copy(
+                        durationPresetMinutes = settings.deepWorkPresetMinutes,
+                        selectedDurationPresetIndex =
+                            current.selectedDurationPresetIndex.coerceIn(settings.deepWorkPresetMinutes.indices),
+                    )
                 } else {
                     current.copy(
-                        durationSelection = defaultDurationSelection(settings.defaultDurationMinutes),
-                        customDurationMinutes =
-                            if (settings.defaultDurationMinutes in PRESET_DURATION_MINUTES) {
-                                ""
-                            } else {
-                                settings.defaultDurationMinutes.toString()
-                            },
+                        durationPresetMinutes = settings.deepWorkPresetMinutes,
+                        selectedDurationPresetIndex = FIRST_PRESET_INDEX,
+                        appBlockingEnabled = settings.appBlockingDefault,
                         notificationProtectionEnabled = settings.notificationProtectionDefault,
                         hasAppliedDefaults = true,
                     )
@@ -245,15 +248,10 @@ class SessionSetupViewModel
             }
         }
 
-        private fun defaultDurationSelection(minutes: Int): SessionDurationSelection =
-            SessionDurationSelection.entries.firstOrNull { it.minutes == minutes }
-                ?: SessionDurationSelection.CUSTOM
-
         private companion object {
+            const val FIRST_PRESET_INDEX = 0
             const val MIN_DURATION_MINUTES = 1
             const val MAX_DURATION_MINUTES = 24 * 60
             const val MILLIS_PER_MINUTE = 60_000L
-            val PRESET_DURATION_MINUTES =
-                SessionDurationSelection.entries.mapNotNull(SessionDurationSelection::minutes).toSet()
         }
     }

@@ -27,10 +27,10 @@ import com.deepwork.app.core.ui.components.DeepWorkScreenHeader
 import com.deepwork.app.core.ui.components.DeepWorkScreenSurface
 import com.deepwork.app.core.ui.components.DeepWorkSectionDivider
 import com.deepwork.app.core.ui.components.DurationPickerBottomSheet
+import com.deepwork.app.core.ui.components.DurationPresetSelector
 import com.deepwork.app.core.ui.components.ManageAppsButton
 import com.deepwork.app.core.ui.components.ProtectionIndicatorTone
 import com.deepwork.app.core.ui.components.SelectableAppList
-import com.deepwork.app.core.ui.components.SelectableOptionRow
 import com.deepwork.app.core.ui.components.SlideToConfirm
 import com.deepwork.app.core.ui.components.formatDurationMinutes
 import com.deepwork.app.core.ui.theme.DeepWorkSpacing
@@ -156,17 +156,14 @@ fun QuickBlockScreen(
                     )
                 }
                 Spacer(modifier = Modifier.height(DeepWorkSpacing.Small))
-                SelectableOptionRow(
-                    options = QuickBlockDurationSelection.entries,
-                    selectedOption = uiState.durationSelection,
-                    optionLabel = QuickBlockDurationSelection::label,
-                    onOptionSelected = { selection ->
-                        if (selection == QuickBlockDurationSelection.CUSTOM) {
-                            durationPickerInitialMinutes = uiState.durationMinutes ?: 30
-                            showDurationPicker = true
-                        } else {
-                            viewModel.selectDuration(selection)
-                        }
+                DurationPresetSelector(
+                    presetMinutes = uiState.durationPresetMinutes,
+                    selectedPresetIndex = uiState.selectedDurationPresetIndex,
+                    isCustomDurationSelected = uiState.isCustomDurationSelected,
+                    onPresetSelected = viewModel::selectDurationPreset,
+                    onCustomSelected = {
+                        durationPickerInitialMinutes = uiState.durationMinutes ?: 30
+                        showDurationPicker = true
                     },
                 )
                 if (hasActiveQuickBlock) {
