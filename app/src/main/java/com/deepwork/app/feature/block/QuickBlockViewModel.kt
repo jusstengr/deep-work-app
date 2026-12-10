@@ -113,10 +113,11 @@ class QuickBlockViewModel
             }
         }
 
-        fun updateCustomDuration(value: String) {
+        fun setCustomDuration(minutes: Int) {
             state.update { current ->
                 current.copy(
-                    customDurationMinutes = value.filter(Char::isDigit).take(MAX_CUSTOM_DURATION_DIGITS),
+                    durationSelection = QuickBlockDurationSelection.CUSTOM,
+                    customDurationMinutes = minutes.coerceIn(MIN_DURATION_MINUTES, MAX_DURATION_MINUTES).toString(),
                     startError = null,
                 )
             }
@@ -268,7 +269,7 @@ class QuickBlockViewModel
         }
 
         private companion object {
-            const val MAX_CUSTOM_DURATION_DIGITS = 4
+            const val MIN_DURATION_MINUTES = 1
             const val MAX_DURATION_MINUTES = 24 * 60
             const val MILLIS_PER_MINUTE = 60_000L
             const val TICK_INTERVAL_MS = 1_000L

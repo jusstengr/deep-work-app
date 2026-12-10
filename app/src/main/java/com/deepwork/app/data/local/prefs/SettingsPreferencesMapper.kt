@@ -10,12 +10,12 @@ fun Preferences.toSettings(): Settings =
     Settings(
         userName = this[SettingsPreferenceKeys.userName],
         themeMode = this[SettingsPreferenceKeys.themeMode].toThemeMode(),
-        defaultDurationMinutes = this[SettingsPreferenceKeys.defaultDurationMinutes] ?: 50,
+        defaultDurationMinutes = this[SettingsPreferenceKeys.defaultDurationMinutes] ?: 25,
         defaultGoalBehavior = this[SettingsPreferenceKeys.defaultGoalBehavior].toDefaultGoalBehavior(),
         notificationProtectionDefault =
             this[SettingsPreferenceKeys.notificationProtectionDefault] ?: false,
         quickBlockDefaultDurationMinutes =
-            this[SettingsPreferenceKeys.quickBlockDefaultDurationMinutes] ?: 60,
+            this[SettingsPreferenceKeys.quickBlockDefaultDurationMinutes] ?: 30,
         accessibilityConsentAt = this[SettingsPreferenceKeys.accessibilityConsentAt],
         accessibilityDisclosureVersion =
             this[SettingsPreferenceKeys.accessibilityDisclosureVersion] ?: 0,

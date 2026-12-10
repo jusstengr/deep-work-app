@@ -5,7 +5,7 @@ import com.deepwork.app.domain.usecase.ProtectionPrecondition
 
 data class SessionSetupUiState(
     val goal: String = "",
-    val durationSelection: SessionDurationSelection = SessionDurationSelection.FIFTY,
+    val durationSelection: SessionDurationSelection = SessionDurationSelection.TWENTY_FIVE,
     val customDurationMinutes: String = "",
     val savedBlockApps: List<InstalledApp> = emptyList(),
     val savedBlockPackageNames: Set<String> = emptySet(),

@@ -66,10 +66,11 @@ class SessionSetupViewModel
             }
         }
 
-        fun updateCustomDuration(value: String) {
+        fun setCustomDuration(minutes: Int) {
             state.update { current ->
                 current.copy(
-                    customDurationMinutes = value.filter(Char::isDigit).take(MAX_CUSTOM_DURATION_DIGITS),
+                    durationSelection = SessionDurationSelection.CUSTOM,
+                    customDurationMinutes = minutes.coerceIn(MIN_DURATION_MINUTES, MAX_DURATION_MINUTES).toString(),
                     startError = null,
                 )
             }
@@ -249,7 +250,8 @@ class SessionSetupViewModel
                 ?: SessionDurationSelection.CUSTOM
 
         private companion object {
-            const val MAX_CUSTOM_DURATION_DIGITS = 4
+            const val MIN_DURATION_MINUTES = 1
+            const val MAX_DURATION_MINUTES = 24 * 60
             const val MILLIS_PER_MINUTE = 60_000L
             val PRESET_DURATION_MINUTES =
                 SessionDurationSelection.entries.mapNotNull(SessionDurationSelection::minutes).toSet()

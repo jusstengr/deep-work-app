@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -27,26 +25,24 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.deepwork.app.core.ui.components.CompactTextField
 import com.deepwork.app.core.ui.components.CompactToggle
 import com.deepwork.app.core.ui.components.DeepWorkScreenHeader
 import com.deepwork.app.core.ui.components.DeepWorkScreenSurface
+import com.deepwork.app.core.ui.components.DurationPickerBottomSheet
 import com.deepwork.app.core.ui.components.ProtectionPreconditionDialog
 import com.deepwork.app.core.ui.components.SelectableOptionRow
 import com.deepwork.app.core.ui.components.SlideToConfirm
 import com.deepwork.app.core.ui.components.deepWorkScreenContentPadding
+import com.deepwork.app.core.ui.components.formatDurationMinutes
 import com.deepwork.app.core.ui.theme.Black
 import com.deepwork.app.core.ui.theme.DeepWorkSpacing
 import com.deepwork.app.core.ui.theme.Graphite
@@ -63,10 +59,9 @@ fun SessionSetupScreen(
     onRequestNotificationPermission: () -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    val customDurationFocusRequester = remember { FocusRequester() }
-    val customDurationBringIntoViewRequester = remember { BringIntoViewRequester() }
     val scrollState = rememberScrollState()
-    var shouldFocusCustomDuration by rememberSaveable { mutableStateOf(false) }
+    var showDurationPicker by rememberSaveable { mutableStateOf(false) }
+    var durationPickerInitialMinutes by rememberSaveable { mutableIntStateOf(25) }
     var showAppBlockingSheet by rememberSaveable { mutableStateOf(false) }
     var enableAppBlockingAfterSheet by rememberSaveable { mutableStateOf(false) }
 
@@ -119,7 +114,7 @@ fun SessionSetupScreen(
                     style = MaterialTheme.typography.labelMedium,
                 )
                 Text(
-                    text = "${uiState.plannedDurationMinutes ?: 0} MIN",
+                    text = formatDurationMinutes(uiState.plannedDurationMinutes ?: 0),
                     style = MaterialTheme.typography.labelMedium,
                 )
             }
@@ -130,31 +125,13 @@ fun SessionSetupScreen(
                 optionLabel = SessionDurationSelection::label,
                 onOptionSelected = { selection ->
                     if (selection == SessionDurationSelection.CUSTOM) {
-                        shouldFocusCustomDuration = true
+                        durationPickerInitialMinutes = uiState.plannedDurationMinutes ?: 25
+                        showDurationPicker = true
+                    } else {
+                        viewModel.selectDuration(selection)
                     }
-                    viewModel.selectDuration(selection)
                 },
             )
-            if (uiState.durationSelection == SessionDurationSelection.CUSTOM) {
-                Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
-                CompactTextField(
-                    value = uiState.customDurationMinutes,
-                    onValueChange = viewModel::updateCustomDuration,
-                    placeholder = "Custom minutes",
-                    textFieldModifier =
-                        Modifier
-                            .bringIntoViewRequester(customDurationBringIntoViewRequester)
-                            .focusRequester(customDurationFocusRequester),
-                    keyboardType = KeyboardType.Number,
-                )
-                LaunchedEffect(shouldFocusCustomDuration) {
-                    if (shouldFocusCustomDuration) {
-                        customDurationBringIntoViewRequester.bringIntoView()
-                        customDurationFocusRequester.requestFocus()
-                        shouldFocusCustomDuration = false
-                    }
-                }
-            }
             Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))
             Text(
                 text = "Focus support",
@@ -277,6 +254,17 @@ fun SessionSetupScreen(
                 enableAppBlockingAfterSheet = false
                 showAppBlockingSheet = false
                 onManageBlockedApps()
+            },
+        )
+    }
+
+    if (showDurationPicker) {
+        DurationPickerBottomSheet(
+            initialDurationMinutes = durationPickerInitialMinutes,
+            onDismiss = { showDurationPicker = false },
+            onDurationSelected = { minutes ->
+                viewModel.setCustomDuration(minutes)
+                showDurationPicker = false
             },
         )
     }

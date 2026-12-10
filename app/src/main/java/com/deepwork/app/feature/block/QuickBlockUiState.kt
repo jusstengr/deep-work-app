@@ -7,7 +7,7 @@ data class QuickBlockUiState(
     val savedApps: List<InstalledApp> = emptyList(),
     val savedPackageNames: Set<String> = emptySet(),
     val selectedPackageNames: Set<String> = emptySet(),
-    val durationSelection: QuickBlockDurationSelection = QuickBlockDurationSelection.SIXTY,
+    val durationSelection: QuickBlockDurationSelection = QuickBlockDurationSelection.THIRTY,
     val customDurationMinutes: String = "",
     val appBlockingHealth: HealthSnapshot? = null,
     val activeQuickBlocks: List<ActiveQuickBlockUiModel> = emptyList(),
