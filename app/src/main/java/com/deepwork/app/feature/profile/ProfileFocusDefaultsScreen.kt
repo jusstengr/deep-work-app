@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.deepwork.app.core.ui.components.CompactToggle
+import com.deepwork.app.core.ui.components.DeepWorkPageTitle
 import com.deepwork.app.core.ui.components.DeepWorkScreenHeader
 import com.deepwork.app.core.ui.components.DeepWorkScreenSurface
 import com.deepwork.app.core.ui.components.DeepWorkSectionDivider
@@ -55,10 +56,7 @@ fun ProfileFocusDefaultsScreen(viewModel: ProfileViewModel) {
                         .deepWorkScreenContentPadding(),
             ) {
                 DeepWorkScreenHeader(featureName = "PROFILE")
-                Spacer(modifier = Modifier.height(DeepWorkSpacing.XLarge))
-                Text(text = "Focus defaults", style = MaterialTheme.typography.titleLarge)
-
-                Spacer(modifier = Modifier.height(DeepWorkSpacing.XLarge))
+                DeepWorkPageTitle(title = "Focus defaults")
                 DurationPresetGroup(
                     title = "Deep Work",
                     presetMinutes = settings.deepWorkPresetMinutes,

@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.deepwork.app.core.ui.components.DeepWorkPageTitle
 import com.deepwork.app.core.ui.components.DeepWorkScreenHeader
 import com.deepwork.app.core.ui.components.DeepWorkScreenSurface
 import com.deepwork.app.core.ui.components.DeepWorkSectionDivider
@@ -78,9 +79,7 @@ fun ProfileProtectionScreen(
                         .padding(top = DeepWorkSpacing.Medium),
             ) {
                 DeepWorkScreenHeader(featureName = "PROFILE")
-                Spacer(modifier = Modifier.height(DeepWorkSpacing.XLarge))
-                Text(text = "Set up focus support", style = MaterialTheme.typography.titleLarge)
-                Spacer(modifier = Modifier.height(DeepWorkSpacing.XLarge))
+                DeepWorkPageTitle(title = "Set up focus support")
             }
 
             Column(

@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.deepwork.app.core.ui.components.CompactTextField
+import com.deepwork.app.core.ui.components.DeepWorkPageTitle
 import com.deepwork.app.core.ui.components.DeepWorkScreenHeader
 import com.deepwork.app.core.ui.components.DeepWorkScreenSurface
 import com.deepwork.app.core.ui.components.InstalledAppIcon
@@ -62,12 +63,7 @@ fun BlocklistScreen(
             ) {
                 item {
                     DeepWorkScreenHeader(featureName = "BLOCKED APPS")
-                    Spacer(modifier = Modifier.height(DeepWorkSpacing.XLarge))
-                    Text(
-                        text = "Choose apps to block",
-                        style = MaterialTheme.typography.titleLarge,
-                    )
-                    Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))
+                    DeepWorkPageTitle(title = "Choose apps to block")
                     CompactTextField(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },

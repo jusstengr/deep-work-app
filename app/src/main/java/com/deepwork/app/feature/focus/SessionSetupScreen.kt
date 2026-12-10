@@ -35,6 +35,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.deepwork.app.core.ui.components.CompactToggle
+import com.deepwork.app.core.ui.components.DeepWorkPageTitle
 import com.deepwork.app.core.ui.components.DeepWorkScreenHeader
 import com.deepwork.app.core.ui.components.DeepWorkScreenSurface
 import com.deepwork.app.core.ui.components.DurationPickerBottomSheet
@@ -82,12 +83,14 @@ fun SessionSetupScreen(
                     .deepWorkScreenContentPadding(),
         ) {
             DeepWorkScreenHeader(featureName = "DEEP WORK")
-            Spacer(modifier = Modifier.height(DeepWorkSpacing.XLarge))
-            Text(
-                text = "What deserves your attention?",
-                style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, lineHeight = 28.sp),
+            DeepWorkPageTitle(
+                title = "What deserves your attention?",
+                titleStyle =
+                    MaterialTheme.typography.titleLarge.copy(
+                        fontSize = 20.sp,
+                        lineHeight = 28.sp,
+                    ),
             )
-            Spacer(modifier = Modifier.height(DeepWorkSpacing.Medium))
             OutlinedTextField(
                 value = uiState.goal,
                 onValueChange = viewModel::updateGoal,

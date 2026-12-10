@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.deepwork.app.core.ui.components.DeepWorkPageTitle
 import com.deepwork.app.core.ui.components.DeepWorkScreenHeader
 import com.deepwork.app.core.ui.components.DeepWorkScreenSurface
 import com.deepwork.app.core.ui.components.DeepWorkSectionDivider
@@ -93,17 +94,14 @@ fun QuickBlockScreen(
                             ProtectionIndicatorTone.UNPROTECTED
                         },
                 )
-                Spacer(modifier = Modifier.height(DeepWorkSpacing.XLarge))
-                Text(
-                    text =
+                DeepWorkPageTitle(
+                    title =
                         if (hasActiveQuickBlock) {
                             "Start another Quick Block"
                         } else {
                             "Block distractions for now."
                         },
-                    style = MaterialTheme.typography.titleLarge,
                 )
-                Spacer(modifier = Modifier.height(DeepWorkSpacing.Large))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,

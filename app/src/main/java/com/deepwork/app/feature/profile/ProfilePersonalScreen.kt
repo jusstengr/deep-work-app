@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.deepwork.app.core.ui.components.CompactTextField
+import com.deepwork.app.core.ui.components.DeepWorkPageTitle
 import com.deepwork.app.core.ui.components.DeepWorkScreenHeader
 import com.deepwork.app.core.ui.components.DeepWorkScreenSurface
 import com.deepwork.app.core.ui.components.deepWorkScreenContentPadding
@@ -49,16 +50,10 @@ fun ProfilePersonalScreen(viewModel: ProfileViewModel) {
                     .deepWorkScreenContentPadding(),
         ) {
             DeepWorkScreenHeader(featureName = "PROFILE")
-            Spacer(modifier = Modifier.height(DeepWorkSpacing.XLarge))
-            Text(text = "Personal", style = MaterialTheme.typography.titleLarge)
-            Spacer(modifier = Modifier.height(DeepWorkSpacing.XSmall))
-            Text(
-                text = "A few details to make Deep Work feel like yours.",
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyLarge,
+            DeepWorkPageTitle(
+                title = "Personal",
+                supportingText = "A few details to make Deep Work feel like yours.",
             )
-
-            Spacer(modifier = Modifier.height(DeepWorkSpacing.XLarge))
             ProfileLabeledField(
                 icon = Icons.Outlined.Person,
                 label = "Your name",
